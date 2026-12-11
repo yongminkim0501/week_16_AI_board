@@ -1,8 +1,8 @@
 from board.schema import *
 
 class BoardService:
-    def __init__(self, board_repo):
-        self.repo = board_repo
+    def __init__(self, repo):
+        self.repo = repo
 
     def insert_post(self, insert_request: InsertRequest)->InsertResponse:
         result:InsertResponse = self.repo.insert_post(insert_request)
