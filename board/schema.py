@@ -17,3 +17,9 @@ class UpdateResponse(BaseModel):
 
 class DeleteResponse(BaseModel):
     status = True
+
+class GetBoardRequest(BaseModel):
+    status = True
+
+class GetBoardResponse(BaseModel):
+    status = True
