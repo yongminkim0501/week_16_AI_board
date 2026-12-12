@@ -1,35 +1,4 @@
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-env/
-*.egg-info/
-build/
-dist/
-
-# IDE and OS
-.idea/
-.vscode/
+.omc/
 .DS_Store
-Thumbs.db
-
-# Local databases and logs
-*.db
-*.sqlite
-*.sqlite3
-/log/
-*.log
-
-# Test and type-check caches
-.pytest_cache/
-.coverage
-.coverage.*
-htmlcov/
-.mypy_cache/
-.ruff_cache/
+.env*
+!.env.example
