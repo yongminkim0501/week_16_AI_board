@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>정글 AI 게시판</title>
+  <style>
+    body { font-family: sans-serif; max-width: 860px; margin: 0 auto; padding: 16px; color: #222; }
+    nav a { margin-right: 12px; }
+    .hidden { display: none; }
+    .post-item { border-bottom: 1px solid #ddd; padding: 10px 0; }
+    .post-item a { font-weight: bold; }
+    .meta { color: #666; font-size: 0.9em; }
+    .tag { display: inline-block; background: #eef; border-radius: 4px; padding: 1px 6px; margin-right: 4px; font-size: 0.85em; }
+    .body { white-space: pre-wrap; line-height: 1.6; }
+    .comment { border-left: 3px solid #ccd; padding: 4px 10px; margin: 8px 0; }
+    label { display: block; margin-top: 10px; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 6px; }
+    textarea { min-height: 120px; }
+    button { margin-top: 10px; padding: 6px 14px; }
+    .ai-box { border: 1px dashed #c90; background: #fffbea; padding: 10px; margin-top: 14px; }
+    .ai-badge { color: #a60; font-weight: bold; }
+    .message { margin-top: 8px; }
+    .error { color: #c00; }
+    .ok { color: #070; }
+  </style>
+</head>
+<body>
+  <h1>정글 AI 게시판</h1>
+  <nav>
+    <a href="#/">게시글 목록</a>
+    <a href="#/new">게시글 작성</a>
+    <a href="#/assistant">AI 도우미</a>
+  </nav>
+  <hr>
+
+  <!-- 1. 게시글 목록 -->
+  <section id="list-view">
+    <h2>게시글 목록</h2>
+    <p id="list-message" class="message"></p>
+    <div id="post-list"></div>
+  </section>
+
+  <!-- 2. 게시글 상세 -->
+  <section id="detail-view" class="hidden">
+    <h2 id="detail-title"></h2>
+    <p class="meta">작성자: <span id="detail-author"></span> · 작성일: <span id="detail-date"></span></p>
+    <p id="detail-tags"></p>
+    <div id="detail-body" class="body"></div>
+
+    <div class="ai-box">
+      <span class="ai-badge">[미연결] AI 요약</span>
+      <button id="summary-button" type="button">AI 요약</button>
+      <p id="summary-result" class="message"></p>
+    </div>
+
+    <h3>댓글 (<span id="comment-count">0</span>)</h3>
+    <div id="comment-list"></div>
+
+    <form id="comment-form">
+      <label>작성자 <input id="comment-author" maxlength="50" required></label>
+      <label>댓글 <textarea id="comment-body" maxlength="2000" required></textarea></label>
+      <button type="submit">댓글 작성</button>
+      <p id="comment-message" class="message"></p>
+    </form>
+  </section>
+
+  <!-- 3. 게시글 작성 -->
+  <section id="new-view" class="hidden">
+    <h2>게시글 작성</h2>
+    <form id="post-form">
+      <label>제목 <input id="post-title" maxlength="200" required></label>
+      <label>본문 <textarea id="post-body" maxlength="10000" required></textarea></label>
+      <label>작성자 <input id="post-author" maxlength="50" required></label>
+      <label>태그 (쉼표로 구분, 예: RAG, LLM) <input id="post-tags"></label>
+      <button type="submit">저장</button>
+      <button id="check-button" type="button">AI로 점검</button>
+      <span class="ai-badge">[미연결]</span>
+      <p id="post-message" class="message"></p>
+    </form>
+  </section>
+
+  <!-- 4. AI 도우미 (화면만 준비, 아직 연결 안 됨) -->
+  <section id="assistant-view" class="hidden">
+    <h2>AI 도우미 <span class="ai-badge">[미연결 – Day 2 이후 구현 예정]</span></h2>
+    <label>질문 <textarea id="assistant-question" placeholder="예: RAG chunk 크기는 어떻게 정하나요?"></textarea></label>
+    <button id="assistant-button" type="button">질문하기</button>
+    <div class="ai-box">
+      <h3>답변</h3>
+      <p id="assistant-answer" class="message">아직 연결되지 않은 기능입니다.</p>
+      <h3>참고 게시글</h3>
+      <ul id="assistant-sources"><li>(없음)</li></ul>
+      <h3>사용한 Tool</h3>
+      <ul id="assistant-tools"><li>(없음)</li></ul>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='board.js') }}"></script>
+</body>
+</html>
