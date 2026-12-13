@@ -1,0 +1,15 @@
+# 가상환경
+.venv/
+venv/
+
+# 비밀 정보
+.env
+
+# 파이썬 캐시
+__pycache__/
+*.pyc
+
+# 로컬 DB (python database.py && python seed.py 로 다시 만들 수 있음)
+*.db
+*.db.bak*
+*.sqlite3
