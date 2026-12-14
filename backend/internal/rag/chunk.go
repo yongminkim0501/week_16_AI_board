@@ -4,6 +4,7 @@ type Chunk struct {
 	PostID    string
 	Index     int
 	Text      string
+	Embedding []float32
 }
 
 func ChunkBody(postID, body string) []Chunk {

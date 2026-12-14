@@ -41,6 +41,12 @@ curl -H 'Content-Type: application/json' -d '{"body":"좋은 질문이에요."}'
 - `DATABASE_URL`을 생략하면 서버 상태만 확인할 수 있고 게시판 요청은 503을 반환한다. 설정한 DB에 연결하지 못하면 서버를 시작하지 않는다.
 - `go run ./cmd/api`를 직접 실행하면 기본 포트는 8080이다. `make api`는 `API_HOST=127.0.0.1`과 `PORT=8081`을 지정한다.
 
+## 게시글 임베딩
+
+`embedding.NewClientFromEnv()`는 `OPENAI_API_KEY`를 환경 변수에서 먼저 찾고, 없으면 백엔드 실행 경로의 `.env.local`을 읽는다. 로컬에서는 Git에서 제외된 `backend/.env.local`에 키를 설정한다.
+
+`doc := rag.FromPost(p)`로 본문을 마크다운 소제목(`##`) 단위로 나눈다. `doc.Embed(ctx, client)`를 호출하면 본문 청크만 OpenAI의 `text-embedding-3-small`에 한 번에 보내고, 각 `doc.Chunks[i].Embedding`에 1,536차원 벡터를 담는다. 게시글 조회나 작성 시 자동으로 호출하지 않는다.
+
 ## Go 모듈
 
 `go.mod`는 Go 버전과 의존성을 관리한다. 모듈 이름은 `github.com/yongminkim0501/week_16_AI_board/backend`다. 같은 디렉터리의 Go 소스 파일은 패키지로 묶는다. `internal` 아래 패키지는 `backend` 안의 코드에서 가져다 쓸 수 있다.
