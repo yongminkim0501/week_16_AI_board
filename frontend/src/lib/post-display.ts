@@ -20,8 +20,3 @@ export function displayDate(timestamp: string) {
     .map((type) => parts.find((part) => part.type === type)?.value)
     .join(".");
 }
-
-export function bodyExcerpt(body: string, limit = 100) {
-  const text = body.replace(/\s+/g, " ").trim();
-  return text.length > limit ? `${text.slice(0, limit)}…` : text;
-}

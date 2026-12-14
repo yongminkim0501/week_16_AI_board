@@ -12,8 +12,7 @@ import {
 } from "@/components/ai/prompt-input";
 import { PromptSuggestion } from "@/components/ai/prompt-suggestion";
 import { TypingLoader } from "@/components/ai/typing-loader";
-import { examplePosts } from "@/lib/example-posts";
-import { bodyExcerpt } from "@/lib/post-display";
+import type { ExamplePost } from "@/lib/example-posts";
 import { matchesDemoTag } from "@/lib/demo-matching";
 import "./assistant.css";
 
@@ -23,7 +22,7 @@ const suggestions = [
   "RAG용 게시글은 어떻게 정리하나요?",
 ];
 
-function getExample(question: string) {
+function getExample(question: string, examplePosts: ExamplePost[]) {
   const matchingPosts = examplePosts.filter((post) =>
     post.tags.some((tag) => matchesDemoTag(question, tag)),
   );
@@ -33,7 +32,11 @@ function getExample(question: string) {
   };
 }
 
-export function AssistantScreen() {
+export function AssistantScreen({
+  examplePosts,
+}: {
+  examplePosts: ExamplePost[];
+}) {
   const [input, setInput] = useState("");
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState(false);
@@ -41,7 +44,7 @@ export function AssistantScreen() {
     "idle",
   );
   const responseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { posts: references, matched } = getExample(question);
+  const { posts: references, matched } = getExample(question, examplePosts);
 
   useEffect(() => {
     return () => {
@@ -82,7 +85,7 @@ export function AssistantScreen() {
       `질문: ${question}`,
       ...references.map(
         (post, index) =>
-          `${index + 1}. ${post.title}\n${bodyExcerpt(post.body, 220)}\n${window.location.origin}/posts/${post.id}`,
+          `${index + 1}. ${post.title}\n${post.excerpt}\n${window.location.origin}/posts/${post.id}`,
       ),
     ].join("\n\n");
     try {
@@ -128,7 +131,7 @@ export function AssistantScreen() {
                 {references.map((post) => (
                   <li key={post.id}>
                     <h3>{post.title}</h3>
-                    <p>{bodyExcerpt(post.body, 220)}</p>
+                    <p>{post.excerpt}</p>
                   </li>
                 ))}
               </ol>
