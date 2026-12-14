@@ -1,50 +1,46 @@
 # AI Board 프론트엔드
 
-Next.js App Router · TypeScript · Tailwind CSS · shadcn/ui 기반의 한국어 게시판 화면 미리보기입니다. API·데이터베이스·실제 AI·인증은 아직 연결하지 않았습니다.
+Next.js App Router · TypeScript · Tailwind CSS · shadcn/ui 기반의 한국어 게시판입니다. 게시글과 댓글은 Go API를 통해 PostgreSQL에 저장합니다. AI 도우미와 요약은 예시로 동작합니다.
 
 ## 실행
 
-Node.js 24를 사용합니다 (`.nvmrc`).
+Node.js 24를 사용합니다. 저장소 루트에서 [로컬 실행 안내](../README.md)에 따라 DB와 Go API를 준비하고 `make dev`를 실행하면 [게시판](http://127.0.0.1:3001)이 열립니다.
 
-```bash
-cd frontend
-nvm use # nvm 사용 시
-npm ci
-npm run dev
-```
+`next.config.ts`의 rewrite가 브라우저의 `/api/posts` 요청을 Go API로 전달합니다. `make web`은 `API_ORIGIN`을 `http://127.0.0.1:8081`로 지정합니다. 환경 변수 없이 `frontend`에서 `npm run dev`를 직접 실행하면 기본 API 주소는 `http://127.0.0.1:8080`입니다.
 
-개발 서버: http://localhost:3000
+아래 명령은 `frontend`에서 실행합니다. 프로덕션 빌드에도 사용할 API 주소를 지정합니다.
 
 ```bash
 npm run validate:data
 npm run lint
 npm run typecheck
-npm run build
+API_ORIGIN=http://127.0.0.1:8081 npm run build
 npm start
 ```
 
 ## 구조
 
 - `src/app`: 루트 레이아웃, 전역 스타일과 페이지 라우트
-- `src/components/board`: 공통 헤더, 화면별 컴포넌트, 미리보기 상태
+- `src/components/board`: 공통 헤더, 목록·상세·글쓰기·AI 화면별 컴포넌트
+- `src/lib/board-api.ts`는 게시글 및 댓글 API 호출과 오류 처리를 담당합니다.
 - `src/components/ui`: shadcn/ui 기본 컴포넌트
 - `src/types/post.ts`: 게시글·댓글의 프런트 데이터 계약
 - `src/data/posts.json`: 정글·알고리즘·운영체제·네트워크·회고 등 예시 게시글 30개
-- `src/lib/example-posts.ts`: 타입 검사된 JSON 가져오기와 최신순 정렬
+- `src/lib/example-posts.ts`: AI 도우미 예시용 JSON 로딩과 최신순 정렬
 - `src/lib/post-display.ts`: 날짜 표시와 본문 발췌 등 화면용 가공
 - `scripts/validate-posts.mjs`: Node 내장 기능을 사용하는 데이터 검증
 - `src/lib`: 공통 유틸리티 (`@/*`는 `src/*` 별칭)
 
-## 화면과 미리보기 동작
+## 화면과 동작
 
 | 경로                    | 화면                                                 |
 | ----------------------- | ---------------------------------------------------- |
 | `/`                     | 게시글 목록, 제목·본문·작성자·태그 검색 및 태그 필터 |
 | `/posts/rag-chunk-size` | 예시 게시글 상세, 댓글, 예시 AI 요약                 |
-| `/posts/new`            | 제목·본문·태그·임의 작성자 입력 및 미리보기 저장     |
+| `/posts/new`            | 제목·본문·태그·작성자 입력 및 저장     |
 | `/assistant`            | 질문 입력, 예시 답변, 참고 게시글 링크               |
 
-글과 댓글은 루트 React Context 메모리에만 저장하며 내부 링크 이동 시 유지됩니다. **새로고침하거나 새 탭을 열면 초기화됩니다.** 저장 버튼 근처에도 이 동작을 안내합니다. 작성자 미입력 시 익명을 사용합니다. 태그는 쉼표로 구분하며 중복을 제외한 앞의 5개만 저장합니다.
+게시글은 최신순으로 20개씩 표시하며 검색과 필터는 DB 전체에 적용합니다. 글을 저장하면 새 게시글의 상세 화면으로 이동합니다. 댓글은 저장이 완료되면 표시하고, 실패 시에는 입력 내용을 유지합니다. 작성자를 생략하면 익명으로 저장합니다. 태그는 쉼표로 구분하고 중복을 제외한 최대 5개까지 등록합니다.
 
 AI 화면은 질문에 포함된 태그로 예시 게시글을 최대 3개 선택하고 본문 앞부분을 발췌하는 결정적 데모입니다. 일치하는 태그가 없으면 최신 예시 글을 표시하며 그 사실을 안내합니다. 임의의 질문을 실제로 해석하거나 외부 AI를 호출하지 않으며 새로 작성한 글은 참고하지 않습니다. 상세의 예시 요약 역시 본문 발췌이며 실제 AI 요약이 아님을 표시합니다.
 
@@ -71,9 +67,9 @@ type Post = {
 
 예시 JSON은 `Post[]`로 직접 가져와 타입 검사합니다. `excerpt`, `summary`, `date` 같은 표시 전용 필드를 데이터에 저장하지 않습니다. 목록 설명과 예시 요약은 `body`에서 계산합니다. 댓글 ID는 선택이며 ID가 없는 예시 댓글은 게시글 ID·작성 시간·배열 위치로 안정적인 화면 키를 만듭니다.
 
-`created_at`은 날짜와 시간을 포함한 ISO 형식입니다. 새 게시글·댓글은 `new Date().toISOString()`으로 UTC(`Z`)를 기록합니다. 제공된 예시처럼 시간대가 없는 값(예: `2026-12-01T09:00:00`)은 **한국 표준시(KST, UTC+09:00)**로 해석합니다. 날짜 표시는 실행 환경과 관계없이 `Asia/Seoul`로 고정합니다.
+`created_at`은 날짜와 시간을 포함한 ISO 형식입니다. 작성 시각은 PostgreSQL이 생성하며 API는 한국 시간(`+09:00`)으로 반환합니다. 제공된 예시처럼 시간대가 없는 값(예: `2026-12-01T09:00:00`)은 **한국 표준시(KST, UTC+09:00)**로 해석합니다. 날짜 표시는 실행 환경과 관계없이 `Asia/Seoul`로 고정합니다.
 
-`npm run validate:data`는 최소 30개, 필수/허용 필드, 중복 게시글 ID, 빈 문자열, 문자열 태그, ISO 시간의 실제 날짜 유효성, 댓글이 게시글 이후에 작성되었는지 검사합니다. 예시 데이터는 정확히 30개이며 향후 추가할 수 있습니다. DB 모델, API 스키마나 통신 계층은 아직 구현하지 않았습니다.
+`npm run validate:data`는 최소 30개, 필수/허용 필드, 중복 게시글 ID, 빈 문자열, 문자열 태그, ISO 시간의 실제 날짜 유효성, 댓글이 게시글 이후에 작성되었는지 검사합니다. 예시 데이터는 정확히 30개이며 향후 추가할 수 있습니다.
 
 `AGENTS.md`는 설치된 Next.js가 개발 서버 실행 시 생성한 에이전트 안내 파일입니다.
 
