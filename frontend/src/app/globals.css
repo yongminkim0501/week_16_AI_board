@@ -476,6 +476,37 @@ label {
 .form-field .field-help {
   margin-top: 7px;
 }
+.compose-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.compose-editor-heading label {
+  margin: 0;
+}
+.compose-mode {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--muted);
+  border-radius: 10px;
+}
+.compose-mode button {
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--secondary-foreground);
+}
+.compose-mode button[aria-pressed="true"] {
+  color: #195ebf;
+  background: var(--card);
+  box-shadow: 0 1px 3px #16366314;
+}
+.compose-preview {
+  padding: 20px;
+}
 .compose-body {
   min-height: 320px;
 }

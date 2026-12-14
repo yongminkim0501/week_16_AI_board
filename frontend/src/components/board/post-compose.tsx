@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { MarkdownBody } from "./markdown-body";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { createPost, errorMessage } from "@/lib/board-api";
 
 export function PostCompose() {
   const router = useRouter();
+  const [preview, setPreview] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [author, setAuthor] = useState("");
@@ -56,17 +58,58 @@ export function PostCompose() {
           />
         </div>
         <div className="form-field">
-          <label htmlFor="post-body">내용</label>
+          <div className="compose-editor-heading">
+            <label htmlFor={preview ? undefined : "post-body"}>내용</label>
+            <div
+              className="compose-mode"
+              role="group"
+              aria-label="본문 표시 방식"
+            >
+              <button
+                type="button"
+                aria-pressed={!preview}
+                onClick={() => setPreview(false)}
+              >
+                작성
+              </button>
+              <button
+                type="button"
+                aria-pressed={preview}
+                onClick={() => setPreview(true)}
+              >
+                미리보기
+              </button>
+            </div>
+          </div>
+          {preview && (
+            <section
+              className="field compose-body compose-preview"
+              aria-label="본문 미리보기"
+            >
+              {body.trim() ? (
+                <MarkdownBody body={body} />
+              ) : (
+                <p className="field-help">
+                  내용을 작성하면 여기에 미리보기가 표시돼요.
+                </p>
+              )}
+            </section>
+          )}
           <textarea
+            hidden={preview}
             id="post-body"
             className="field compose-body"
-            required
+            required={!preview}
             maxLength={20000}
             readOnly={saving}
-            placeholder="내용을 입력하세요"
+            placeholder="마크다운으로 글을 작성해 보세요"
+            aria-describedby="body-help"
             value={body}
             onChange={(event) => setBody(event.target.value)}
           />
+          <p className="field-help" id="body-help">
+            마크다운 지원 · ## 소제목 · **강조** · - 목록 · `코드`
+          </p>
         </div>
         <div className="form-field">
           <label htmlFor="post-tags">
