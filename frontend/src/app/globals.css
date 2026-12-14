@@ -122,7 +122,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-white text-foreground;
   }
   html {
     @apply font-sans;
@@ -168,6 +168,7 @@
 }
 .app-header {
   background: var(--card);
+  border: var(--sidebar-border) 1px solid;
 }
 .header-inner {
   max-width: 1000px;
@@ -252,7 +253,7 @@ h1 {
   height: 48px;
   padding: 0 46px;
   border-radius: 13px;
-  background: var(--card);
+  background: var(--color-neutral-100);
   border: 1px solid transparent;
   font-size: 14px;
 }
@@ -332,7 +333,7 @@ h1 {
   overflow: hidden;
 }
 .post-row {
-  padding: 25px 28px;
+  padding: 24px 0px;
   border-bottom: 1px solid var(--border);
 }
 .post-row:last-child {
