@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { ArrowUp, Clock3, MessageSquare, Sparkles } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   BoardError,
@@ -12,11 +12,84 @@ import {
 } from "@/lib/board-api";
 import type { Post } from "@/types/post";
 import { BackLink, Tag } from "./board-shell";
-import {
-  bodyExcerpt,
-  displayDate,
-  normalizeTimestamp,
-} from "@/lib/post-display";
+import { displayDate, normalizeTimestamp } from "@/lib/post-display";
+import { describePost } from "@/lib/post-markdown";
+import { MarkdownBody } from "./markdown-body";
+import { PostContents } from "./post-contents";
+import "./post-detail.css";
+
+function Avatar({ author }: { author: string }) {
+  const initials =
+    /^student(\d+)$/i.exec(author)?.[1] ?? Array.from(author)[0]?.toUpperCase();
+  return (
+    <span className="author-avatar" aria-hidden>
+      {initials}
+    </span>
+  );
+}
+
+function Article({ post }: { post: Post }) {
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const { sections, excerpt } = useMemo(
+    () => describePost(post.body),
+    [post.body],
+  );
+  const minutes = Math.max(1, Math.ceil(post.body.length / 600));
+
+  return (
+    <article className="reading-panel">
+      <header className="article-header">
+        {post.tags.length > 0 && (
+          <div className="tags">
+            {post.tags.map((tag) => (
+              <Tag key={tag}>{tag}</Tag>
+            ))}
+          </div>
+        )}
+        <h1 className="detail-title">{post.title}</h1>
+        <div className="detail-meta">
+          <Avatar author={post.author} />
+          <div className="byline">
+            <strong>{post.author}</strong>
+            <div className="reading-info">
+              <time dateTime={normalizeTimestamp(post.created_at)}>
+                {displayDate(post.created_at)}
+              </time>
+              <span>
+                <Clock3 size={14} aria-hidden />약 {minutes}분
+              </span>
+              <a href="#comments">
+                <MessageSquare size={14} aria-hidden />
+                댓글 {post.comments.length}
+              </a>
+            </div>
+          </div>
+          <Button
+            className="summary-button"
+            variant="secondary"
+            onClick={() => setSummaryOpen(!summaryOpen)}
+            aria-expanded={summaryOpen}
+            aria-controls="post-summary"
+          >
+            <Sparkles size={15} aria-hidden />
+            {summaryOpen ? "요약 접기" : "AI 요약 보기 (예시)"}
+          </Button>
+        </div>
+        <section
+          id="post-summary"
+          className="summary-content"
+          aria-label="예시 요약"
+          hidden={!summaryOpen}
+        >
+          <p>{excerpt}</p>
+          <small>본문 발췌 예시 · 실제 AI 요약이 아니에요.</small>
+        </section>
+      </header>
+      <PostContents sections={sections} />
+      <MarkdownBody body={post.body} />
+    </article>
+  );
+}
 
 export function PostDetail({ id }: { id: string }) {
   const [post, setPost] = useState<Post>();
@@ -25,7 +98,6 @@ export function PostDetail({ id }: { id: string }) {
     missing: boolean;
     message: string;
   }>();
-  const [summaryOpen, setSummaryOpen] = useState(false);
   const [author, setAuthor] = useState("");
   const [body, setBody] = useState("");
   const [notice, setNotice] = useState("");
@@ -103,52 +175,13 @@ export function PostDetail({ id }: { id: string }) {
     }
   }
   return (
-    <div className="reading-page">
-      <BackLink />
-      <article className="reading-panel">
-        <div className="tags">
-          {post.tags.map((tag) => (
-            <Tag key={tag}>{tag}</Tag>
-          ))}
-        </div>
-        <h1 className="detail-title">{post.title}</h1>
-        <div className="detail-meta">
-          <span>{post.author}</span>
-          <span className="meta-dot">·</span>
-          <time dateTime={normalizeTimestamp(post.created_at)}>
-            {displayDate(post.created_at)}
-          </time>
-        </div>
-        <Button
-          className="summary-button"
-          variant="secondary"
-          onClick={() => setSummaryOpen(!summaryOpen)}
-          aria-expanded={summaryOpen}
-          aria-controls="post-summary"
-        >
-          <Sparkles size={15} />
-          {summaryOpen ? "요약 접기" : "AI 요약 보기 (예시)"}
-        </Button>
-        {summaryOpen && (
-          <section
-            id="post-summary"
-            className="summary-content"
-            aria-label="예시 요약"
-          >
-            <p>{bodyExcerpt(post.body, 180)}</p>
-            <small>본문 발췌 예시 · 실제 AI 요약이 아니에요.</small>
-          </section>
-        )}
-        <div className="article-body">
-          {post.body
-            .split("\n")
-            .filter(Boolean)
-            .map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-        </div>
-      </article>
-      <section className="comments-section">
+    <div className="reading-page" id="top">
+      {/* <div className="reading-nav">
+        <BackLink />
+        <CopyButton />
+      </div> */}
+      <Article post={post} />
+      <section className="comments-section" id="comments">
         <h2>
           댓글 <span>{post.comments.length}</span>
         </h2>
@@ -160,6 +193,7 @@ export function PostDetail({ id }: { id: string }) {
                 key={comment.id ?? `${post.id}-${comment.created_at}-${index}`}
               >
                 <div className="comment-heading">
+                  <Avatar author={comment.author} />
                   <strong>{comment.author}</strong>
                   <time dateTime={normalizeTimestamp(comment.created_at)}>
                     {displayDate(comment.created_at)}
@@ -183,7 +217,7 @@ export function PostDetail({ id }: { id: string }) {
           <input
             className="field author-field"
             id="comment-author"
-            placeholder="이름 (기본: 익명)"
+            placeholder="비워두면 익명으로 표시돼요"
             maxLength={24}
             readOnly={saving}
             value={author}
@@ -193,7 +227,7 @@ export function PostDetail({ id }: { id: string }) {
           <textarea
             className="field"
             id="comment-body"
-            placeholder="댓글을 입력하세요"
+            placeholder="이 글에 대한 생각을 남겨보세요"
             required
             maxLength={2000}
             readOnly={saving}
@@ -221,6 +255,12 @@ export function PostDetail({ id }: { id: string }) {
           </div>
         </form>
       </section>
+      <nav className="reading-nav reading-footer" aria-label="게시글 하단">
+        <BackLink />
+        <a href="#top" className="back-link">
+          <ArrowUp size={16} aria-hidden />맨 위로
+        </a>
+      </nav>
     </div>
   );
 }
