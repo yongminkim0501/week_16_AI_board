@@ -8,11 +8,3 @@ export const examplePosts = [...seedPosts].sort(
     Date.parse(normalizeTimestamp(right.created_at)) -
     Date.parse(normalizeTimestamp(left.created_at)),
 );
-export const topicTags = [
-  "정글",
-  "알고리즘",
-  "운영체제",
-  "네트워크",
-  "회고",
-  "RAG",
-];

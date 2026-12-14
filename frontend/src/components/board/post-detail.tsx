@@ -1,10 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useBoard } from "./board-provider";
+import {
+  BoardError,
+  createComment,
+  errorMessage,
+  getPost,
+} from "@/lib/board-api";
+import type { Post } from "@/types/post";
 import { BackLink, Tag } from "./board-shell";
 import {
   bodyExcerpt,
@@ -13,33 +19,88 @@ import {
 } from "@/lib/post-display";
 
 export function PostDetail({ id }: { id: string }) {
-  const { posts, addComment } = useBoard();
-  const post = posts.find((item) => item.id === id);
+  const [post, setPost] = useState<Post>();
+  const [attempt, setAttempt] = useState(0);
+  const [loadError, setLoadError] = useState<{
+    missing: boolean;
+    message: string;
+  }>();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [author, setAuthor] = useState("");
   const [body, setBody] = useState("");
   const [notice, setNotice] = useState("");
-  if (!post)
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getPost(id, controller.signal)
+      .then((item) => {
+        if (!controller.signal.aborted) setPost(item);
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        setLoadError({
+          missing: error instanceof BoardError && error.status === 404,
+          message: errorMessage(error),
+        });
+      });
+    return () => controller.abort();
+  }, [id, attempt]);
+
+  if (loadError)
     return (
       <div className="empty-state">
-        <h1>게시글을 찾을 수 없어요</h1>
-        <p>새로고침하면 작성한 글이 사라져요.</p>
+        <h1 role="alert">
+          {loadError.missing ? "게시글을 찾을 수 없어요" : loadError.message}
+        </h1>
+        {!loadError.missing && (
+          <Button
+            onClick={() => {
+              setLoadError(undefined);
+              setAttempt(attempt + 1);
+            }}
+          >
+            다시 시도
+          </Button>
+        )}
         <Link href="/" className={buttonVariants({ variant: "outline" })}>
           게시판으로
         </Link>
       </div>
     );
-  function submitComment(event: FormEvent<HTMLFormElement>) {
+  if (!post)
+    return (
+      <p role="status" className="empty-state field-help">
+        게시글을 불러오고 있어요.
+      </p>
+    );
+
+  async function submitComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!body.trim()) return;
-    addComment(id, {
-      id: crypto.randomUUID(),
-      author: author.trim() || "익명",
-      body: body.trim(),
-      created_at: new Date().toISOString(),
-    });
-    setBody("");
-    setNotice("댓글을 등록했어요.");
+    if (saving || !body.trim()) return;
+    setSaving(true);
+    setNotice("");
+    setSaveError("");
+    try {
+      const comment = await createComment(id, {
+        author: author.trim(),
+        body: body.trim(),
+      });
+      setPost(
+        (current) =>
+          current && {
+            ...current,
+            comments: [...current.comments, comment],
+          },
+      );
+      setBody("");
+      setNotice("댓글을 등록했어요.");
+    } catch (error) {
+      setSaveError(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   }
   return (
     <div className="reading-page">
@@ -66,7 +127,7 @@ export function PostDetail({ id }: { id: string }) {
           aria-controls="post-summary"
         >
           <Sparkles size={15} />
-          {summaryOpen ? "요약 접기" : "요약 보기"}
+          {summaryOpen ? "요약 접기" : "AI 요약 보기 (예시)"}
         </Button>
         {summaryOpen && (
           <section
@@ -111,7 +172,11 @@ export function PostDetail({ id }: { id: string }) {
         ) : (
           <p className="no-comments">아직 댓글이 없어요.</p>
         )}
-        <form onSubmit={submitComment} className="comment-form">
+        <form
+          onSubmit={submitComment}
+          className="comment-form"
+          aria-busy={saving}
+        >
           <label htmlFor="comment-author">
             작성자 <span className="optional">선택</span>
           </label>
@@ -120,6 +185,7 @@ export function PostDetail({ id }: { id: string }) {
             id="comment-author"
             placeholder="이름 (기본: 익명)"
             maxLength={24}
+            readOnly={saving}
             value={author}
             onChange={(event) => setAuthor(event.target.value)}
           />
@@ -130,21 +196,29 @@ export function PostDetail({ id }: { id: string }) {
             placeholder="댓글을 입력하세요"
             required
             maxLength={2000}
+            readOnly={saving}
             rows={3}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              setBody(event.target.value);
+              setNotice("");
+            }}
           />
           <div className="form-bottom">
-            <p className="field-help">새로고침하면 작성 내용이 사라져요.</p>
-            <Button type="submit" disabled={!body.trim()}>
-              등록
+            {saveError && (
+              <p role="alert" className="form-error">
+                {saveError}
+              </p>
+            )}
+            {notice && (
+              <p role="status" className="status-message">
+                {notice}
+              </p>
+            )}
+            <Button type="submit" disabled={saving || !body.trim()}>
+              {saving ? "등록 중…" : "등록"}
             </Button>
           </div>
-          {notice && (
-            <p role="status" className="status-message">
-              {notice}
-            </p>
-          )}
         </form>
       </section>
     </div>

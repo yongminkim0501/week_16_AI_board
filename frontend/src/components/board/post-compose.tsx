@@ -4,43 +4,44 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useBoard } from "./board-provider";
+import { createPost, errorMessage } from "@/lib/board-api";
 
 export function PostCompose() {
-  const { addPost } = useBoard();
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [author, setAuthor] = useState("");
   const [tags, setTags] = useState("");
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!title.trim() || !body.trim()) return;
-    const id = `preview-${crypto.randomUUID()}`;
-    addPost({
-      id,
-      title: title.trim(),
-      body: body.trim(),
-      author: author.trim() || "익명",
-      tags: [
-        ...new Set(
-          tags
-            .split(",")
-            .map((tag) => tag.trim().replace(/^#/, ""))
-            .filter(Boolean),
-        ),
-      ].slice(0, 5),
-      created_at: new Date().toISOString(),
-      comments: [],
-    });
-    router.push(`/posts/${id}`);
+    if (saving || !title.trim() || !body.trim()) return;
+    setSaving(true);
+    setError("");
+    try {
+      const post = await createPost({
+        title: title.trim(),
+        body: body.trim(),
+        author: author.trim(),
+        tags: tags
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+      });
+      router.replace(`/posts/${encodeURIComponent(post.id)}`);
+    } catch (error) {
+      setError(errorMessage(error));
+      setSaving(false);
+    }
   }
   return (
     <div className="compose-page">
       <div className="page-heading">
         <h1>글쓰기</h1>
       </div>
-      <form className="compose-form" onSubmit={submit}>
+      <form className="compose-form" onSubmit={submit} aria-busy={saving}>
         <div className="form-field">
           <label htmlFor="post-title">제목</label>
           <input
@@ -48,6 +49,7 @@ export function PostCompose() {
             className="field title-field"
             required
             maxLength={100}
+            readOnly={saving}
             placeholder="제목을 입력하세요"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
@@ -60,6 +62,7 @@ export function PostCompose() {
             className="field compose-body"
             required
             maxLength={20000}
+            readOnly={saving}
             placeholder="내용을 입력하세요"
             value={body}
             onChange={(event) => setBody(event.target.value)}
@@ -73,6 +76,7 @@ export function PostCompose() {
             id="post-tags"
             className="field"
             maxLength={120}
+            readOnly={saving}
             placeholder="정글, 알고리즘, 회고"
             value={tags}
             onChange={(event) => setTags(event.target.value)}
@@ -90,19 +94,32 @@ export function PostCompose() {
             id="post-author"
             className="field"
             maxLength={24}
+            readOnly={saving}
             placeholder="이름 (기본: 익명)"
             value={author}
             onChange={(event) => setAuthor(event.target.value)}
           />
         </div>
         <div className="compose-footer">
-          <p className="field-help">새로고침하면 작성 내용이 사라져요.</p>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="compose-actions">
-            <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-              취소
-            </Link>
-            <Button type="submit" disabled={!title.trim() || !body.trim()}>
-              저장
+            {!saving && (
+              <Link
+                href="/"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                취소
+              </Link>
+            )}
+            <Button
+              type="submit"
+              disabled={saving || !title.trim() || !body.trim()}
+            >
+              {saving ? "저장 중…" : "저장"}
             </Button>
           </div>
         </div>
