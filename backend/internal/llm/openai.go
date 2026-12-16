@@ -48,6 +48,7 @@ func (c *Client) request(ctx context.Context, instructions, input string, asJSON
 		"instructions": instructions, "max_output_tokens": 1800,
 	}
 	if asJSON {
+		body["input"] = "아래 입력을 처리한 결과를 JSON으로 반환하세요.\n" + input
 		body["instructions"] = instructions + "\n설명이나 코드 블록 없이 요청한 키로 JSON 객체 하나만 반환한다."
 		body["text"] = map[string]any{"format": map[string]string{"type": "json_object"}}
 	}
