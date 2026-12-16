@@ -121,9 +121,9 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 
 | tool | 입력 | 하는 일 | 성공 응답 |
 |---|---|---|---|
-| `search_posts` | `query` (1~200자), `limit` (1~10, 기본 5) | 검색어와 뜻이 비슷한 게시글 찾기 (유사도 0.65 이상) | `{"ok": true, "results": [{"id", "title", "score"}]}` |
+| `search_posts` | `query` (1-200자), `limit` (1-10, 기본 5) | 검색어와 뜻이 비슷한 게시글 찾기 (유사도 0.65 이상) | `{"ok": true, "results": [{"id", "title", "score"}]}` |
 | `get_post` | `post_id` | 게시글의 본문, 태그, 댓글까지 가져오기 | `{"ok": true, "post": {...}}` |
-| `suggest_tags` | `title` (1~200자), `body` (1~5000자) | Gemini가 태그를 최대 5개 추천 (저장하지 않음) | `{"ok": true, "tags": [...]}` |
+| `suggest_tags` | `title` (1-200자), `body` (1-5000자) | Gemini가 태그를 최대 5개 추천 (저장하지 않음) | `{"ok": true, "tags": [...]}` |
 
 - **입력값 검증**: 위 범위를 벗어나거나 게시글 ID가 잘못되면 거절합니다.
 - **오류 응답**: 모든 오류는 `{"ok": false, "error": "이유"}` 모양입니다. 타입이 틀리거나 인자가 빠진 요청도 같습니다.
