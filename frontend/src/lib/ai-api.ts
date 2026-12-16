@@ -13,7 +13,7 @@ export type AIInput = {
 export type AIResponse = {
   answer: string;
   sources: { id: string; title: string }[];
-  intent?: AIInput["intent"];
+  intent?: AIInput["intent"] | "unknown";
   tools?: string[];
   run_id?: string;
   duplicate?: string;

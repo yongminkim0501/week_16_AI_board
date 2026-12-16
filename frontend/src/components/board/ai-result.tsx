@@ -32,6 +32,11 @@ export function AIResult({
     failures,
   } = result;
   const tagList = tags?.join(", ");
+  const failureText = failures?.join("\n");
+  const message =
+    failureText && answer.endsWith(failureText)
+      ? answer.slice(0, -failureText.length).trimEnd()
+      : answer;
 
   return (
     <div className="ai-result">
@@ -42,7 +47,7 @@ export function AIResult({
           disallowedElements={["img", "a"]}
           unwrapDisallowed
         >
-          {answer}
+          {message}
         </Markdown>
       </div>
 
@@ -125,9 +130,11 @@ export function AIResult({
         </div>
       )}
       {!!failures?.length && (
-        <p className="form-error" role="alert">
-          {failures.join(" · ")}
-        </p>
+        <ul className="form-error" role="alert">
+          {[...new Set(failures)].map((failure) => (
+            <li key={failure}>{failure}</li>
+          ))}
+        </ul>
       )}
     </div>
   );

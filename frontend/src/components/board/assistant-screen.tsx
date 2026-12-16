@@ -34,6 +34,7 @@ const intentLabels = {
   summary: "요약",
   duplicate: "중복 점검",
   writing: "글쓰기 제안",
+  unknown: "처리 결과",
 };
 
 export function AssistantScreen() {
@@ -165,7 +166,7 @@ export function AssistantScreen() {
           {result && (
             <div aria-live="polite">
               <h2 className="ai-answer-title">
-                {result.intent ? intentLabels[result.intent] : "게시판 답변"}
+                {intentLabels[result.intent ?? "qa"] ?? "처리 결과"}
               </h2>
               <AIResult result={result} />
               <Button
