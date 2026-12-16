@@ -8,6 +8,8 @@ import (
 	"github.com/yongminkim0501/week_16_AI_board/backend/internal/rag"
 )
 
+const minDuplicateSimilarity = 0.36
+
 func (s *Service) execute(ctx context.Context, r *run, q Request, d decision) observation {
 	out := &r.result
 	obs := observation{Action: d.Action}
@@ -32,12 +34,17 @@ func (s *Service) execute(ctx context.Context, r *run, q Request, d decision) ob
 			if err != nil {
 				return err
 			}
-			for i, h := range hits {
+			candidates := make([]rag.Hit, 0, len(hits))
+			for _, h := range hits {
+				if h.Score < minDuplicateSimilarity {
+					continue
+				}
 				r.matches[h.PostID] = true
 				r.sources[h.PostID] = h.Title
-				hits[i].Content = clip(h.Content, 650)
+				h.Content = clip(h.Content, 650)
+				candidates = append(candidates, h)
 			}
-			obs.Output = hits
+			obs.Output = candidates
 			return nil
 		}
 	case "search_posts":

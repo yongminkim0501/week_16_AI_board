@@ -249,5 +249,85 @@
         "failures": []
       }
     }
-  ]
+  ],
+  "integration": {
+    "name": "문맥 교환 질문 초안 점검",
+    "path": "/api/agent/run",
+    "input": {
+      "intent": "duplicate",
+      "question": "프로세스와 스레드 차이를 공부했는데 문맥 교환 비용이 아직 헷갈립니다.\n이 질문을 게시판에 올려도 될까요?"
+    },
+    "status": 200,
+    "result": {
+      "answer": "새 글로 올려도 됩니다. 문맥 교환 자체의 비용을 묻는 질문과, 시스템 콜 중 같은 스레드로 복귀하는지 묻는 글은 초점이 달라 중복으로 보이진 않습니다. 다만 질문에 ‘컨텍스트 스위치’가 CPU/스레드 전환인지, 시스템 콜 경로인지 한 줄로 더 분명히 적으면 답을 받기 쉬워집니다.",
+      "sources": [
+        {
+          "id": "context-switch-syscall",
+          "title": "시스템 콜을 할 때마다 다른 스레드로 문맥 교환이 일어나나요?"
+        }
+      ],
+      "intent": "duplicate",
+      "tools": [
+        "rag_search",
+        "get_post",
+        "suggest_tags"
+      ],
+      "duplicate": "주제는 비슷하지만 핵심 질문이 다릅니다. 참고 글은 시스템 콜 처리 중 같은 스레드로 복귀하는 경우와 다른 스레드로 전환되는 경우를 구분하는 내용이고, 사용자는 문맥 교환 비용의 개념을 묻고 있습니다.",
+      "suggestion": "게시판에 올려도 되지만, 질문 본문에 ‘문맥 교환 비용이 실제로 언제 발생하는지’와 ‘프로세스/스레드 전환 중 무엇을 말하는지’를 구체적으로 적어 주시면 좋습니다.",
+      "title": "문맥 교환 비용은 언제 발생하고 무엇을 의미하나요?",
+      "tags": [
+        "프로세스",
+        "스레드",
+        "문맥교환",
+        "운영체제"
+      ]
+    },
+    "passed": true,
+    "log": {
+      "steps": [
+        {
+          "ok": true,
+          "name": "decide",
+          "elapsed_ms": 1038
+        },
+        {
+          "ok": true,
+          "name": "rag_search",
+          "elapsed_ms": 302
+        },
+        {
+          "ok": true,
+          "name": "decide",
+          "elapsed_ms": 836
+        },
+        {
+          "ok": true,
+          "name": "get_post",
+          "elapsed_ms": 4
+        },
+        {
+          "ok": true,
+          "name": "decide",
+          "elapsed_ms": 1199
+        },
+        {
+          "ok": true,
+          "name": "suggest_tags",
+          "elapsed_ms": 1099
+        },
+        {
+          "ok": true,
+          "name": "decide",
+          "elapsed_ms": 3560
+        },
+        {
+          "ok": true,
+          "name": "finish",
+          "elapsed_ms": 0
+        }
+      ],
+      "duration_ms": 8040,
+      "failures": []
+    }
+  }
 }

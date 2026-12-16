@@ -61,6 +61,9 @@ function check(test, result) {
   if (test.source) {
     assert.ok(result.sources.some(({ id }) => id === test.source), test.source + " 출처 누락");
   }
+  if (test.excluded) {
+    for (const { id } of result.sources) assert.ok(!test.excluded.includes(id), id + " 관련 없는 출처");
+  }
   if (test.noEvidence) {
     assert.deepEqual(result.sources, []);
     assert.match(result.answer, /근거.*(부족|없|충분하지|찾지 못)/);
@@ -117,4 +120,15 @@ const validation = [
 ];
 const results = [];
 for (const test of questions) results.push(await run(test));
-console.log(JSON.stringify({ validation, results }, null, 2));
+const integration = await run({
+  name: "문맥 교환 질문 초안 점검",
+  path: agent,
+  input: {
+    intent: "duplicate",
+    question: "프로세스와 스레드 차이를 공부했는데 문맥 교환 비용이 아직 헷갈립니다.\n이 질문을 게시판에 올려도 될까요?",
+  },
+  source: "context-switch-syscall",
+  excluded: ["deadlock-lock-order", "dijkstra-stale-entry"],
+  tools: ["rag_search", "get_post", "suggest_tags"],
+});
+console.log(JSON.stringify({ validation, results, integration }, null, 2));
