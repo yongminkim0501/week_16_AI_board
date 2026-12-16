@@ -80,6 +80,8 @@ function check(test, result) {
   }
   for (const tool of test.tools) assert.ok(result.tools.includes(tool), tool + " 호출 누락");
   if (result.intent === "duplicate") {
+    assert.equal(result.answer, `초안을 관련 글 ${result.sources.length}건과 비교했어요.`);
+    if (test.titlePattern) assert.match(result.title, test.titlePattern);
     assert.match(result.duplicate, /\S/);
     assert.match(result.suggestion, /\S/);
   }
@@ -129,6 +131,7 @@ const integration = await run({
   },
   source: "context-switch-syscall",
   excluded: ["deadlock-lock-order", "dijkstra-stale-entry"],
+  titlePattern: /비용|오버헤드|성능/,
   tools: ["rag_search", "get_post", "suggest_tags"],
 });
 console.log(JSON.stringify({ validation, results, integration }, null, 2));
