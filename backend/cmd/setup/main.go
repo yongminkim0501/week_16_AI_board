@@ -23,10 +23,6 @@ func setup() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	migration, err := os.ReadFile("migrations/000001_create_board.up.sql")
-	if err != nil {
-		return err
-	}
 	posts, err := post.LoadPosts("../frontend/src/data/posts.json")
 	if err != nil {
 		return err
@@ -43,8 +39,17 @@ func setup() error {
 
 	var inserted, comments int
 	err = pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, string(migration)); err != nil {
-			return fmt.Errorf("create board schema: %w", err)
+		for _, path := range []string{
+			"migrations/000001_create_board.up.sql",
+			"migrations/000002_create_post_chunks.up.sql",
+		} {
+			migration, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, string(migration)); err != nil {
+				return fmt.Errorf("apply %s: %w", path, err)
+			}
 		}
 		for _, p := range posts {
 			added, err := seedPost(ctx, tx, p)
