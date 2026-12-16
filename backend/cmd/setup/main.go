@@ -43,6 +43,7 @@ func setup() error {
 			"migrations/000001_create_board.up.sql",
 			"migrations/000002_create_post_chunks.up.sql",
 			"migrations/000003_chunk_kind.up.sql",
+			"migrations/000004_agent_runs.up.sql",
 		} {
 			migration, err := os.ReadFile(path)
 			if err != nil {
