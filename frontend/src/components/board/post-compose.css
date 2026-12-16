@@ -1,0 +1,49 @@
+.draft-review {
+  display: grid;
+  gap: 20px;
+  border: 1px solid #dae8fb;
+  background: #f6faff;
+  padding: 20px;
+  margin: 28px 0;
+  border-radius: 14px;
+}
+.draft-review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.draft-review-heading h2 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.draft-review-heading p {
+  word-break: keep-all;
+}
+.draft-review-heading button {
+  height: 40px;
+  border-radius: 10px;
+  padding: 0 14px;
+  border-color: #cddffb;
+  color: #185ebc;
+  background: var(--card);
+}
+.draft-review-heading button:hover {
+  background: #eaf2ff;
+}
+.draft-review .ai-sources {
+  background: var(--card);
+}
+.draft-review > * {
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .draft-review {
+    padding: 16px;
+  }
+  .draft-review-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

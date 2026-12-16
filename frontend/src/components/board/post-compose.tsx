@@ -4,6 +4,10 @@ import { useState, type FormEvent } from "react";
 import { MarkdownBody } from "./markdown-body";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Sparkles } from "lucide-react";
+import { useAIRequest } from "./use-ai-request";
+import { AIResult } from "./ai-result";
+import "./post-compose.css";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { createPost, errorMessage } from "@/lib/board-api";
 
@@ -17,9 +21,26 @@ export function PostCompose() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const review = useAIRequest();
+  const tagList = tags
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+
+  function inspect() {
+    if (!body.trim() || saving || review.pending) return;
+    review.run({
+      intent: "duplicate",
+      question: body.trim(),
+      title: title.trim(),
+      tags: tagList,
+    });
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving || !title.trim() || !body.trim()) return;
+    if (review.pending) review.clear();
     setSaving(true);
     setError("");
     try {
@@ -27,10 +48,7 @@ export function PostCompose() {
         title: title.trim(),
         body: body.trim(),
         author: author.trim(),
-        tags: tags
-          .split(",")
-          .map((tag) => tag.trim())
-          .filter(Boolean),
+        tags: tagList,
       });
       router.replace(`/posts/${encodeURIComponent(post.id)}`);
     } catch (error) {
@@ -54,7 +72,10 @@ export function PostCompose() {
             readOnly={saving}
             placeholder="제목을 입력하세요"
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => {
+              review.clear();
+              setTitle(event.target.value);
+            }}
           />
         </div>
         <div className="form-field">
@@ -105,7 +126,10 @@ export function PostCompose() {
             placeholder="마크다운으로 글을 작성해 보세요"
             aria-describedby="body-help"
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              review.clear();
+              setBody(event.target.value);
+            }}
           />
           <p className="field-help" id="body-help">
             마크다운 지원 · ## 소제목 · **강조** · - 목록 · `코드`
@@ -122,7 +146,10 @@ export function PostCompose() {
             readOnly={saving}
             placeholder="정글, 알고리즘, 회고"
             value={tags}
-            onChange={(event) => setTags(event.target.value)}
+            onChange={(event) => {
+              review.clear();
+              setTags(event.target.value);
+            }}
             aria-describedby="tags-help"
           />
           <p id="tags-help" className="field-help">
@@ -143,6 +170,44 @@ export function PostCompose() {
             onChange={(event) => setAuthor(event.target.value)}
           />
         </div>
+        <section
+          className="draft-review"
+          aria-label="AI 글 점검"
+          aria-busy={review.pending}
+        >
+          <div className="draft-review-heading">
+            <div>
+              <h2>글을 올리기 전에</h2>
+              <p className="field-help">
+                {review.pending
+                  ? "비슷한 글을 찾고 제목과 태그를 검토하고 있어요."
+                  : "비슷한 글을 찾고 제목과 태그를 추천해요."}
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={review.pending ? review.clear : inspect}
+              disabled={!body.trim() || saving}
+            >
+              <Sparkles size={16} aria-hidden />
+              {review.pending ? "점검 취소" : "AI로 점검"}
+            </Button>
+          </div>
+          {review.error && (
+            <p className="form-error" role="alert">
+              {review.error}
+            </p>
+          )}
+          {review.result && (
+            <div aria-live="polite">
+              <AIResult
+                result={review.result}
+                draft={{ title, tags, setTitle, setTags, saving }}
+              />
+            </div>
+          )}
+        </section>
         <div className="compose-footer">
           {error && (
             <p className="form-error" role="alert">

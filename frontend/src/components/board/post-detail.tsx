@@ -13,9 +13,11 @@ import {
 import type { Post } from "@/types/post";
 import { BackLink, Tag } from "./board-shell";
 import { displayDate, normalizeTimestamp } from "@/lib/post-display";
-import { describePost } from "@/lib/post-markdown";
+import { postSections } from "@/lib/post-markdown";
 import { MarkdownBody } from "./markdown-body";
 import { PostContents } from "./post-contents";
+import { useAIRequest } from "./use-ai-request";
+import { AIResult } from "./ai-result";
 import "./post-detail.css";
 
 function Avatar({ author }: { author: string }) {
@@ -28,12 +30,62 @@ function Avatar({ author }: { author: string }) {
   );
 }
 
-function Article({ post }: { post: Post }) {
-  const [summaryOpen, setSummaryOpen] = useState(false);
-  const { sections, excerpt } = useMemo(
-    () => describePost(post.body),
-    [post.body],
+function PostSummary({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const { result, pending, error, run, clear } = useAIRequest();
+
+  function summarize() {
+    run({
+      intent: "summary",
+      question: "이 게시글의 핵심 내용과 댓글 흐름을 요약해줘.",
+      post_id: id,
+    });
+  }
+
+  function toggle() {
+    if (pending) clear();
+    if (!open && !result) summarize();
+    setOpen(!open);
+  }
+
+  return (
+    <>
+      <Button
+        className="summary-button"
+        variant="secondary"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-controls="post-summary"
+      >
+        <Sparkles size={15} aria-hidden />
+        {pending ? "요약 취소" : open ? "요약 접기" : "AI 요약 보기"}
+      </Button>
+      <section
+        id="post-summary"
+        className="summary-content"
+        aria-label="게시글과 댓글 요약"
+        aria-live="polite"
+        hidden={!open}
+      >
+        {pending && <p role="status">게시글과 댓글을 읽고 있어요.</p>}
+        {result && <AIResult result={result} />}
+        {error && (
+          <>
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+            <Button variant="outline" onClick={summarize}>
+              다시 시도
+            </Button>
+          </>
+        )}
+      </section>
+    </>
   );
+}
+
+function Article({ post }: { post: Post }) {
+  const sections = useMemo(() => postSections(post.body), [post.body]);
   const minutes = Math.max(1, Math.ceil(post.body.length / 600));
 
   return (
@@ -64,26 +116,8 @@ function Article({ post }: { post: Post }) {
               </a>
             </div>
           </div>
-          <Button
-            className="summary-button"
-            variant="secondary"
-            onClick={() => setSummaryOpen(!summaryOpen)}
-            aria-expanded={summaryOpen}
-            aria-controls="post-summary"
-          >
-            <Sparkles size={15} aria-hidden />
-            {summaryOpen ? "요약 접기" : "AI 요약 보기 (예시)"}
-          </Button>
+          <PostSummary id={post.id} key={post.comments.length} />
         </div>
-        <section
-          id="post-summary"
-          className="summary-content"
-          aria-label="예시 요약"
-          hidden={!summaryOpen}
-        >
-          <p>{excerpt}</p>
-          <small>본문 발췌 예시 · 실제 AI 요약이 아니에요.</small>
-        </section>
       </header>
       <PostContents sections={sections} />
       <MarkdownBody body={post.body} />
@@ -176,10 +210,6 @@ export function PostDetail({ id }: { id: string }) {
   }
   return (
     <div className="reading-page" id="top">
-      {/* <div className="reading-nav">
-        <BackLink />
-        <CopyButton />
-      </div> */}
       <Article post={post} />
       <section className="comments-section" id="comments">
         <h2>
