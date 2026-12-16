@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/yongminkim0501/week_16_AI_board/backend/internal/boardmcp"
 	"github.com/yongminkim0501/week_16_AI_board/backend/internal/post"
 	"github.com/yongminkim0501/week_16_AI_board/backend/internal/rag"
 )
@@ -69,7 +70,7 @@ type Tools interface {
 	GetPost(context.Context, string) (post.Post, error)
 	SearchPosts(context.Context, string, string, int) ([]post.Post, error)
 	SuggestTags(context.Context, string, string) ([]string, error)
-	SummarizeThread(context.Context, string) (string, error)
+	SummarizeThread(context.Context, string) (boardmcp.Summary, error)
 }
 
 type Service struct {
@@ -92,9 +93,14 @@ type step struct {
 }
 
 type run struct {
-	result Result
-	steps  []step
-	called map[string]bool
+	result       Result
+	steps        []step
+	called       map[string]bool
+	observations []observation
+	sources      map[string]string
+	matches      map[string]bool
+	fetched      map[string]bool
+	attempted    map[string]bool
 }
 
 func (r *run) call(name, key string, fn func() error) bool {
@@ -105,6 +111,7 @@ func (r *run) call(name, key string, fn func() error) bool {
 		r.result.Failures = append(r.result.Failures, name+"의 동일한 요청은 한 번만 실행해요.")
 	default:
 		r.called[name+"\x00"+key] = true
+		r.attempted[name] = true
 		r.result.Tools = append(r.result.Tools, name)
 		return r.step(name, fn)
 	}
@@ -120,14 +127,13 @@ func (r *run) step(name string, fn func() error) bool {
 		return true
 	}
 	reason := map[string]string{
-		"classify":         "요청 유형을 판별하지 못해 게시판 질문으로 처리했어요.",
+		"decide":           "다음 행동을 결정하지 못했어요.",
 		"rag_search":       "유사 글을 검색하지 못해 중복 여부를 판단할 수 없어요.",
 		"rag_ask":          "게시글 검색이나 답변 생성에 실패했어요.",
 		"get_post":         "참고 게시글의 상세 정보를 불러오지 못했어요.",
 		"search_posts":     "게시글을 조회하지 못했어요.",
 		"summarize_thread": "본문과 댓글 요약을 생성하지 못했어요.",
 		"suggest_tags":     "추천 태그를 생성하지 못했어요.",
-		"compose":          "글쓰기 제안을 생성하지 못했어요.",
 	}[name]
 	switch {
 	case errors.Is(err, post.ErrNotFound):
@@ -142,27 +148,18 @@ func (r *run) step(name string, fn func() error) bool {
 
 func (s *Service) Run(ctx context.Context, q Request) (Result, error) {
 	start := time.Now()
-	r := &run{called: make(map[string]bool)}
+	r := &run{
+		called: make(map[string]bool), sources: make(map[string]string), matches: make(map[string]bool),
+		fetched: make(map[string]bool), attempted: make(map[string]bool),
+	}
 	out := &r.result
+	out.Intent = q.Intent
 	out.Sources = []rag.Source{}
 	out.Tools = []string{}
 	out.Failures = []string{}
-	route := s.classify(ctx, r, q)
-	out.Intent = route.Intent
-	switch route.Intent {
-	case "summary":
-		s.summary(ctx, r, q, route)
-	case "writing", "duplicate":
-		s.compose(ctx, r, q)
-	case "qa":
-		r.call("rag_ask", q.Question, func() error {
-			answer, err := s.search.Ask(ctx, q.Question)
-			if err == nil {
-				out.Answer = answer.Answer
-				out.Sources = answer.Sources
-			}
-			return err
-		})
+	s.loop(ctx, r, q)
+	if out.Intent == "" {
+		out.Intent = "unknown"
 	}
 	if out.Answer == "" && len(out.Failures) > 0 {
 		out.Answer = "요청을 모두 처리하지 못했어요."
