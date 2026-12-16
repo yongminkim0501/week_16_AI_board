@@ -18,11 +18,12 @@ type PostStore interface {
 	AddComment(context.Context, string, post.CreateCommentInput) (post.Comment, error)
 }
 
-func NewRouter(posts PostStore) http.Handler {
+func NewRouter(posts PostStore, ai AI) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthCheck)
 
-	h := postHandler{store: posts}
+	ai.register(mux)
+	h := postHandler{store: posts, onWrite: ai.OnWrite}
 	mux.HandleFunc("GET /api/posts", h.withStore(h.list))
 	mux.HandleFunc("GET /api/posts/{id}", h.withStore(h.detail))
 	mux.HandleFunc("POST /api/posts", h.withStore(h.create))

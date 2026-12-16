@@ -27,13 +27,21 @@ func run() error {
 	defer stop()
 
 	var posts httpapi.PostStore
+	var ai httpapi.AI
 	if url := os.Getenv("DATABASE_URL"); url != "" {
 		pool, err := database.Open(ctx, url)
 		if err != nil {
 			return err
 		}
 		defer pool.Close()
-		posts = post.NewRepository(pool)
+		repo := post.NewRepository(pool)
+		posts = repo
+		services, closeAI, err := connectAI(ctx, pool, repo)
+		if err != nil {
+			return err
+		}
+		defer closeAI()
+		ai = services
 	} else {
 		slog.Warn("DATABASE_URL is unset, posts are unavailable")
 	}
@@ -45,10 +53,10 @@ func run() error {
 
 	server := &http.Server{
 		Addr:              net.JoinHostPort(os.Getenv("API_HOST"), port),
-		Handler:           httpapi.NewRouter(posts),
+		Handler:           httpapi.NewRouter(posts, ai),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      15 * time.Second,
+		WriteTimeout:      115 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 

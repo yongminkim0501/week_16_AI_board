@@ -18,7 +18,8 @@ import (
 )
 
 type postHandler struct {
-	store PostStore
+	store   PostStore
+	onWrite func(string)
 }
 
 func (h postHandler) list(w http.ResponseWriter, r *http.Request) {
@@ -88,6 +89,9 @@ func (h postHandler) create(w http.ResponseWriter, r *http.Request) {
 		storeError(w, r, err)
 		return
 	}
+	if h.onWrite != nil {
+		h.onWrite(item.ID)
+	}
 	w.Header().Set("Location", "/api/posts/"+url.PathEscape(item.ID))
 	writeJSON(w, http.StatusCreated, item)
 }
@@ -101,6 +105,9 @@ func (h postHandler) comment(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		storeError(w, r, err)
 		return
+	}
+	if h.onWrite != nil {
+		h.onWrite(r.PathValue("id"))
 	}
 	writeJSON(w, http.StatusCreated, comment)
 }
