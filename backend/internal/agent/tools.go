@@ -58,7 +58,7 @@ func (s *Service) execute(ctx context.Context, r *run, q Request, d decision) ob
 		}
 	case "get_post", "summarize_thread":
 		id := strings.TrimSpace(d.PostID)
-		if id == "" {
+		if id == "" || (q.Intent == "summary" && q.PostID != "") {
 			id = q.PostID
 		}
 		if id == "" || !valid(id, 200) || (r.sources[id] == "" && q.PostID != id && !strings.Contains(q.Question, id)) {
@@ -77,8 +77,8 @@ func (s *Service) execute(ctx context.Context, r *run, q Request, d decision) ob
 				}
 				return err
 			}
-			r.fetched[id] = true
 			p, err := s.tools.GetPost(ctx, id)
+			r.fetched[id] = err == nil
 			if err != nil {
 				return err
 			}

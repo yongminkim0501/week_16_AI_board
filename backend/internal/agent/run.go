@@ -77,10 +77,10 @@ type Service struct {
 	db     *pgxpool.Pool
 	search Retriever
 	tools  Tools
-	model  rag.JSONModel
+	model  Planner
 }
 
-func New(db *pgxpool.Pool, search Retriever, tools Tools, model rag.JSONModel) *Service {
+func New(db *pgxpool.Pool, search Retriever, tools Tools, model Planner) *Service {
 	return &Service{db: db, search: search, tools: tools, model: model}
 }
 
@@ -93,6 +93,7 @@ type step struct {
 }
 
 type run struct {
+	targetID     string
 	result       Result
 	steps        []step
 	called       map[string]bool
@@ -149,7 +150,8 @@ func (r *run) step(name string, fn func() error) bool {
 func (s *Service) Run(ctx context.Context, q Request) (Result, error) {
 	start := time.Now()
 	r := &run{
-		called: make(map[string]bool), sources: make(map[string]string), matches: make(map[string]bool),
+		targetID: q.PostID,
+		called:   make(map[string]bool), sources: make(map[string]string), matches: make(map[string]bool),
 		fetched: make(map[string]bool), attempted: make(map[string]bool),
 	}
 	out := &r.result
