@@ -70,25 +70,6 @@
 | POST | `/api/rag/ask` | 게시글을 근거로 질문에 답하기 |
 | POST | `/api/agent/run` | Agent 실행 (아래 'Agent 처리 흐름') |
 
-`POST /api/posts` 요청 예시 (태그는 쉼표로 구분한 글자)
-```json
-{ "title": "제목", "body": "본문", "author": "조은아", "tags": "Flask, git" }
-```
-
-`POST /api/rag/ask`
-```json
-// 요청 (1~500자)
-{ "question": "chunk는 왜 나누나요?" }
-
-// 응답
-{
-  "answer": "...",
-  "enough": true,
-  "sources": [{ "id": "게시글 id", "title": "게시글 제목", "score": 0.81 }]
-}
-```
-질문이 비었거나 500자를 넘으면 400, Gemini 호출이 실패하면 502를 돌려줍니다.
-
 ## 데이터 구조
 
 `daba.posts` (게시글) 한 건의 모양입니다.
@@ -177,14 +158,6 @@ python test_mcp.py
 
 화면: 목록 화면 위의 입력칸에 주제를 쓰고 'AI 점검' 또는 'AI 요약'을 누르면 아래 패널에 답, 출처 글(제목을 누르면 상세 화면), 사용한 도구가 나옵니다.
 
-응답 모양
-```json
-{ "run_id": "...", "mode": "write", "mode_name": "글쓰기 보조", "chosen_by": "button", "answer": "...",
-  "enough": true, "sources": [{ "id": "...", "title": "..." }],
-  "data": { "level": "높음", "advice": "...", "related": [{ "id": "...", "title": "...", "score": 0.9 }], "title": "개선된 제목", "tags": ["..."] },
-  "tool_calls": [{ "tool": "search_posts", "args": { }, "ok": true, "error": null, "seconds": 0.8 }] }
-```
-
 ## 통합 시나리오 실행 결과
 
 글 초안 입력 → 'AI 점검' → 제안 확인 → '반영' → 저장을 화면에서 실행했습니다.
@@ -193,8 +166,6 @@ python test_mcp.py
 2. 'AI 점검': `search_posts` → `detect_duplicate` → `suggest_tags` → `improve_draft` 실행
 3. 중복 가능성 "낮음", 추천 태그 `Flask`, 개선 제목 "도커 컨테이너 Flask 서버 브라우저 접속 불가 문제" 표시
 4. '반영' 후 저장 → 목록에 새 글이 추가됨
-
-다듬은 초안에는 모르는 부분이 "(여기에 ~을 적어 주세요)"로 남으니 저장 전에 고쳐야 합니다.
 
 ## 테스트 질문 5개와 결과
 
