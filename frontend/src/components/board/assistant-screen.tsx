@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
-import { ArrowUp, Check, ChevronRight, Copy } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowUp, Check, Copy, Plus, Sparkles, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import {
@@ -12,45 +11,39 @@ import {
 } from "@/components/ai/prompt-input";
 import { PromptSuggestion } from "@/components/ai/prompt-suggestion";
 import { TypingLoader } from "@/components/ai/typing-loader";
-import type { ExamplePost } from "@/lib/example-posts";
-import { matchesDemoTag } from "@/lib/demo-matching";
+import type { AIMode } from "@/lib/ai-api";
+import { useAIRequest } from "./use-ai-request";
+import { AIResult } from "./ai-result";
 import "./assistant.css";
 
-const suggestions = [
-  "알고리즘은 어떻게 복습하나요?",
-  "운영체제는 무엇부터 공부하나요?",
-  "RAG용 게시글은 어떻게 정리하나요?",
-];
+const suggestions = {
+  agent: [
+    "프로세스와 스레드의 메모리 차이를 설명한 글을 찾아줘.",
+    "BFS 방문 시점을 묻는 글이 이미 있을까?",
+    "락 순서와 교착 상태에 관한 글의 제목과 태그를 추천해줘.",
+  ],
+  rag: [
+    "RAG에서 청크 크기와 겹치는 범위는 어떻게 정하나요?",
+    "TCP 흐름 제어와 혼잡 제어는 무엇이 다른가요?",
+    "페이지 폴트는 프로그램 오류일 때만 발생하나요?",
+  ],
+};
 
-function getExample(question: string, examplePosts: ExamplePost[]) {
-  const matchingPosts = examplePosts.filter((post) =>
-    post.tags.some((tag) => matchesDemoTag(question, tag)),
-  );
-  return {
-    posts: (matchingPosts.length ? matchingPosts : examplePosts).slice(0, 3),
-    matched: matchingPosts.length > 0,
-  };
-}
+const intentLabels = {
+  qa: "게시판 답변",
+  summary: "요약",
+  duplicate: "중복 점검",
+  writing: "글쓰기 제안",
+};
 
-export function AssistantScreen({
-  examplePosts,
-}: {
-  examplePosts: ExamplePost[];
-}) {
+export function AssistantScreen() {
+  const [mode, setMode] = useState<AIMode>("agent");
   const [input, setInput] = useState("");
   const [question, setQuestion] = useState("");
-  const [pending, setPending] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
   );
-  const responseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { posts: references, matched } = getExample(question, examplePosts);
-
-  useEffect(() => {
-    return () => {
-      if (responseTimer.current) clearTimeout(responseTimer.current);
-    };
-  }, []);
+  const { pending, result, error, clear, run } = useAIRequest();
 
   function ask(value = input) {
     const nextQuestion = value.trim();
@@ -58,11 +51,7 @@ export function AssistantScreen({
     setQuestion(nextQuestion);
     setInput("");
     setCopyState("idle");
-    setPending(true);
-    responseTimer.current = setTimeout(() => {
-      setPending(false);
-      responseTimer.current = null;
-    }, 650);
+    run({ question: nextQuestion }, mode);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -71,23 +60,28 @@ export function AssistantScreen({
   }
 
   function reset() {
-    if (responseTimer.current) clearTimeout(responseTimer.current);
-    responseTimer.current = null;
+    clear();
     setQuestion("");
-    setInput("");
-    setPending(false);
+    setInput(pending ? question : "");
     setCopyState("idle");
   }
 
   async function copyAnswer() {
+    if (!result) return;
     const text = [
-      "AI Board · 예시 답변 (실제 AI가 생성한 답변이 아닙니다.)",
-      `질문: ${question}`,
-      ...references.map(
-        (post, index) =>
-          `${index + 1}. ${post.title}\n${post.excerpt}\n${window.location.origin}/posts/${post.id}`,
+      question,
+      result.answer,
+      result.duplicate,
+      result.suggestion,
+      result.title,
+      result.tags?.join(", "),
+      ...(result.sources ?? []).map(
+        (post) =>
+          `${post.title}\n${window.location.origin}/posts/${encodeURIComponent(post.id)}`,
       ),
-    ].join("\n\n");
+    ]
+      .filter(Boolean)
+      .join("\n\n");
     try {
       await navigator.clipboard.writeText(text);
       setCopyState("copied");
@@ -97,53 +91,83 @@ export function AssistantScreen({
   }
 
   return (
-    <section className="ai-screen" aria-label="AI 질문과 예시 답변">
+    <section className="ai-screen" aria-label="AI 질문과 답변">
       <header className="ai-page-header">
         <h1>AI 도우미</h1>
-        {question ? (
+        {question && (
           <Button variant="ghost" className="ai-reset-button" onClick={reset}>
-            새 질문
+            {!pending && <Plus size={16} aria-hidden />}
+            {pending ? "요청 취소" : "새 질문"}
           </Button>
-        ) : null}
+        )}
       </header>
 
-      {question ? (
+      <div className="ai-mode" role="group" aria-label="답변 방식">
+        {(["agent", "rag"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={mode === option}
+            disabled={pending}
+            onClick={() => {
+              if (mode === option) return;
+              setMode(option);
+              setInput(input || question);
+              setQuestion("");
+              clear();
+            }}
+          >
+            {option === "agent" ? (
+              <>
+                <Sparkles size={15} aria-hidden />
+                에이전트
+              </>
+            ) : (
+              <>
+                <Search size={15} aria-hidden />
+                게시글 검색 · RAG
+              </>
+            )}
+          </button>
+        ))}
+      </div>
+      <p className="ai-mode-help" id="ai-mode-help">
+        {mode === "agent"
+          ? "요청에 맞춰 게시글을 찾고 중복 여부를 확인하거나 제목과 태그를 추천해요."
+          : "질문과 가까운 게시글을 찾아 원문을 근거로 답해요."}
+      </p>
+
+      {question && (
         <div className="ai-thread" aria-busy={pending}>
           <div className="ai-question-message">
             <p>{question}</p>
           </div>
-          {pending ? (
+          {pending && (
             <div className="ai-thinking" role="status">
               <TypingLoader />
               <TextShimmer duration={1.4}>
-                예시 답변을 준비하고 있어요
+                {mode === "agent"
+                  ? "요청을 처리하고 있어요"
+                  : "관련 게시글을 찾고 있어요"}
               </TextShimmer>
             </div>
-          ) : (
-            <div className="ai-answer-content">
-              <h2 className="ai-answer-title">답변</h2>
-              {!matched ? (
-                <p className="ai-answer-intro">
-                  맞는 태그가 없어 최근 예시 글을 보여드려요.
-                </p>
-              ) : null}
-              <ol className="ai-answer-excerpts">
-                {references.map((post) => (
-                  <li key={post.id}>
-                    <h3>{post.title}</h3>
-                    <p>{post.excerpt}</p>
-                  </li>
-                ))}
-              </ol>
-              <div className="ai-sources">
-                <h2>참고 게시글</h2>
-                {references.map((post) => (
-                  <Link key={post.id} href={`/posts/${post.id}`}>
-                    <span>{post.title}</span>
-                    <ChevronRight size={16} />
-                  </Link>
-                ))}
-              </div>
+          )}
+          {error && (
+            <div className="ai-retry">
+              <p role="alert" className="form-error">
+                {error}
+              </p>
+              <Button variant="outline" onClick={() => ask(question)}>
+                다시 시도
+              </Button>
+            </div>
+          )}
+          {result && (
+            <div aria-live="polite">
+              <h2 className="ai-answer-title">
+                {result.intent ? intentLabels[result.intent] : "게시판 답변"}
+              </h2>
+              <AIResult result={result} />
               <Button
                 variant="ghost"
                 size="sm"
@@ -162,15 +186,15 @@ export function AssistantScreen({
                 role="status"
               >
                 {copyState === "failed"
-                  ? "복사하지 못했어요. 본문을 선택해 복사해주세요."
+                  ? "복사하지 못했어요. 본문을 선택해 복사해 주세요."
                   : copyState === "copied"
-                    ? "예시 답변을 복사했습니다."
+                    ? "답변을 복사했어요."
                     : ""}
               </p>
             </div>
           )}
         </div>
-      ) : null}
+      )}
 
       <form className="ai-composer" onSubmit={submit}>
         <label className="sr-only" htmlFor="ai-question">
@@ -185,35 +209,37 @@ export function AssistantScreen({
           <PromptInputTextarea
             id="ai-question"
             maxLength={1000}
-            placeholder="궁금한 내용을 물어보세요"
-            aria-describedby="ai-example-notice"
+            placeholder={
+              mode === "agent"
+                ? "어떤 도움이 필요한가요?"
+                : "게시글에서 궁금한 점을 물어보세요"
+            }
+            aria-describedby="ai-mode-help"
             required
           />
           <PromptInputActions>
+            <span className="field-help">Shift + Enter로 줄바꿈</span>
             <Button
               type="submit"
               className="ai-send-button"
               disabled={!input.trim() || pending}
             >
-              보내기
-              <ArrowUp size={16} />
+              보내기 <ArrowUp size={16} aria-hidden />
             </Button>
           </PromptInputActions>
         </PromptInput>
-        <p className="ai-composer-notice" id="ai-example-notice">
-          AI 연결 전의 예시 답변이에요.
-        </p>
       </form>
 
-      {!question ? (
-        <div className="ai-suggestions" aria-label="추천 질문">
-          {suggestions.map((suggestion) => (
+      {!question && (
+        <section className="ai-suggestions" aria-label="추천 질문">
+          <h2>추천 질문</h2>
+          {suggestions[mode].map((suggestion) => (
             <PromptSuggestion key={suggestion} onClick={() => ask(suggestion)}>
               {suggestion}
             </PromptSuggestion>
           ))}
-        </div>
-      ) : null}
+        </section>
+      )}
     </section>
   );
 }
