@@ -65,7 +65,8 @@ func (r *run) unread() []string {
 	return ids
 }
 
-func decisionSchema(actions []string, intent string, unread []string) map[string]any {
+func (r *run) decisionSchema(actions []string) map[string]any {
+	intent, unread := r.result.Intent, r.unread()
 	intents := []string{"qa", "summary", "writing", "duplicate"}
 	if intent != "" {
 		intents = []string{intent}
@@ -76,13 +77,18 @@ func decisionSchema(actions []string, intent string, unread []string) map[string
 		"action":  map[string]any{"type": "string", "enum": actions},
 		"post_id": text, "query": text, "tag": text, "days": map[string]string{"type": "integer"},
 	}
+	if len(r.observations) == 0 && (intent == "" || intent == "duplicate") {
+		fields["title"] = map[string]string{"type": "string", "description": "중복 점검이면 지금 초안의 핵심 질문을 구체적인 제목으로 바꿔 쓴다. 그 외에는 빈 문자열."}
+	}
 	if intent == "duplicate" && len(unread) > 0 {
 		fields["post_id"] = map[string]any{"type": "string", "enum": append([]string{""}, unread...)}
 	}
 	if slices.Contains(actions, "finish") {
 		fields["source_ids"] = map[string]any{"type": "array", "items": text}
-		if intent == "duplicate" || intent == "writing" {
+		if intent == "writing" || (intent == "duplicate" && r.result.Title == "") {
 			fields["title"] = text
+		}
+		if intent == "writing" {
 			fields["answer"] = text
 		}
 		if intent == "duplicate" {
