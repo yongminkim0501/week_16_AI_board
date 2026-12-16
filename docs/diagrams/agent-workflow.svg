@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2460" height="1810" viewBox="0 0 2460 1810" font-family="Inter, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><rect x="1" y="1" width="2458" height="1808" rx="14" fill="#ffffff" stroke="#dde2e8" stroke-width="2"/>
+<text x="70" y="118.7" font-size="55" font-weight="600" fill="#1a283b" text-anchor="start">Agent Workflow</text>
+<rect x="60" y="373" width="2340" height="510" rx="10" fill="#f5fbff" stroke="#bce2ff" stroke-width="2"/>
+<text x="100" y="503.58" font-size="37" font-weight="700" fill="#244666" text-anchor="start">Go 백엔드</text>
+<rect x="60" y="975" width="2340" height="356" rx="10" fill="#fff8f1" stroke="#ffdab0" stroke-width="2"/>
+<text x="1230" y="1051.58" font-size="37" font-weight="700" fill="#8f490d" text-anchor="middle">중복 점검 실행 예시</text>
+<rect x="60" y="1422" width="2340" height="328" rx="10" fill="#fffbef" stroke="#ffe4ac" stroke-width="2"/>
+<text x="1230" y="1499.58" font-size="37" font-weight="700" fill="#7e4715" text-anchor="middle">점검 결과</text>
+<text x="1460" y="199.88" font-size="32" font-weight="700" fill="#244666" text-anchor="start">“이 질문을 새 글로 올려도 될까요?”</text>
+<text x="1460" y="256.68" font-size="27" font-weight="520" fill="#22374c" text-anchor="start">결과를 볼 때마다 다음 도구를 다시 고른다.</text>
+<rect x="150" y="188" width="300" height="104" rx="41.6" fill="#d9d9d9" stroke="#b6b6b6" stroke-width="4"/>
+<text x="300" y="250.54" font-size="31" font-weight="650" fill="#1f2327" text-anchor="middle">질문 초안</text>
+<rect x="654" y="162" width="622" height="156" rx="58" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="4"/>
+<text x="965" y="250.54" font-size="31" font-weight="650" fill="white" text-anchor="middle">Next.js  ·  AI로 점검</text>
+<rect x="746" y="455" width="438" height="150" rx="58" fill="#ddcfff" stroke="#8b5cf6" stroke-width="4"/>
+<text x="965" y="520.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">Agent</text>
+<text x="965" y="558.3499999999999" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">초안과 실행 결과 관리</text>
+<rect x="1433" y="457" width="394" height="146" rx="58" fill="#ffe1c5" stroke="#f7a43c" stroke-width="4"/>
+<text x="1630" y="520.38" font-size="26" font-weight="650" fill="#1f2327" text-anchor="middle">LLM</text>
+<text x="1630" y="557.3000000000001" font-size="26" font-weight="650" fill="#1f2327" text-anchor="middle">도구 선택 또는 종료</text>
+<rect x="1427" y="682" width="406" height="146" rx="58" fill="#c5e7ff" stroke="#3aadfc" stroke-width="4"/>
+<text x="1630" y="745.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">Go 실행 제어</text>
+<text x="1630" y="783.3499999999999" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">최대 5회 · 중복 차단</text>
+<rect x="1986" y="682" width="358" height="146" rx="58" fill="#d9d9d9" stroke="#b6b6b6" stroke-width="4"/>
+<text x="2165" y="745.38" font-size="26" font-weight="650" fill="#1f2327" text-anchor="middle">거절 · 실패</text>
+<text x="2165" y="782.3000000000001" font-size="26" font-weight="650" fill="#1f2327" text-anchor="middle">이유 전달</text>
+<rect x="746" y="682" width="438" height="146" rx="58" fill="#cdf5d5" stroke="#53d672" stroke-width="4"/>
+<text x="965" y="745.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">RAG 또는 MCP</text>
+<text x="965" y="783.3499999999999" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">선택한 도구 한 번 실행</text>
+<rect x="111" y="682" width="378" height="146" rx="58" fill="#cdf5d5" stroke="#53d672" stroke-width="4"/>
+<text x="300" y="745.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">agent_runs</text>
+<text x="300" y="783.3499999999999" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">실행 이력 저장</text>
+<rect x="1985" y="457" width="360" height="146" rx="58" fill="#c5e7ff" stroke="#3aadfc" stroke-width="4"/>
+<text x="2165" y="520.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">최종 답변</text>
+<text x="2165" y="558.3499999999999" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">근거 · 사용 도구</text>
+<rect x="119" y="1122" width="430" height="150" rx="58" fill="#c6f9f4" stroke="#4ad6ca" stroke-width="4"/>
+<text x="334" y="1187.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">1  ·  rag_search</text>
+<text x="334" y="1225.3500000000001" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">비슷한 글 찾기</text>
+<rect x="723" y="1122" width="420" height="150" rx="58" fill="#cdf5d5" stroke="#53d672" stroke-width="4"/>
+<text x="933" y="1187.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">2  ·  get_post</text>
+<text x="933" y="1225.3500000000001" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">원문과 댓글 확인</text>
+<rect x="1321" y="1122" width="420" height="150" rx="58" fill="#cdf5d5" stroke="#53d672" stroke-width="4"/>
+<text x="1531" y="1187.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">3  ·  suggest_tags</text>
+<text x="1531" y="1225.3500000000001" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">태그 추천</text>
+<rect x="1912" y="1122" width="430" height="150" rx="58" fill="#ffe1c5" stroke="#f7a43c" stroke-width="4"/>
+<text x="2127" y="1187.3799999999999" font-size="26" font-weight="650" fill="#1f2327" text-anchor="middle">4  ·  답변 생성</text>
+<text x="2127" y="1224.3" font-size="26" font-weight="650" fill="#1f2327" text-anchor="middle">중복 여부와 제목 제안</text>
+<rect x="119" y="1554" width="430" height="146" rx="58" fill="#c6f9f4" stroke="#4ad6ca" stroke-width="4"/>
+<text x="334" y="1617.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">참고 글 확인</text>
+<text x="334" y="1655.3500000000001" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">글 ID · 제목 · 도구 목록</text>
+<rect x="723" y="1554" width="420" height="146" rx="58" fill="#c5e7ff" stroke="#3aadfc" stroke-width="4"/>
+<text x="933" y="1617.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">작성 방향 결정</text>
+<text x="933" y="1655.3500000000001" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">새 글 또는 기존 글 댓글</text>
+<rect x="1321" y="1554" width="420" height="146" rx="58" fill="#c5e7ff" stroke="#3aadfc" stroke-width="4"/>
+<text x="1531" y="1617.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">제안 검토</text>
+<text x="1531" y="1655.3500000000001" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">제목과 태그 선택 반영</text>
+<rect x="1912" y="1554" width="430" height="146" rx="58" fill="#cdf5d5" stroke="#53d672" stroke-width="4"/>
+<text x="2127" y="1617.01" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">사용자가 저장</text>
+<text x="2127" y="1655.3500000000001" font-size="27" font-weight="650" fill="#1f2327" text-anchor="middle">게시글 또는 댓글</text>
+<path d="M458,240L646,240" fill="none" stroke="#526785" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M633 228L646 240L633 252" stroke="#526785" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M965,326L965,447" fill="none" stroke="#526785" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M977 434L965 447L953 434" stroke="#526785" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="905" y="368.5" width="120" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="965" y="394.32" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">초안 전송</text>
+<path d="M1192,530L1425,530" fill="none" stroke="#b54f10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1205 542L1192 530L1205 518" stroke="#b54f10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1412 518L1425 530L1412 542" stroke="#b54f10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1230" y="512" width="157" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="1308.5" y="537.82" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">매 단계 판단</text>
+<path d="M1630,611L1630,674" fill="none" stroke="#526785" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1642 661L1630 674L1618 661" stroke="#526785" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1570" y="624.5" width="120" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="1630" y="650.32" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">도구 선택</text>
+<path d="M1419,755L1192,755" fill="none" stroke="#4a795e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1205 767L1192 755L1205 743" stroke="#4a795e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1275.5" y="737" width="60" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="1305.5" y="762.82" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">통과</text>
+<path d="M1841,755L1978,755" fill="none" stroke="#526785" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="13 12"/>
+<path d="M1965 743L1978 755L1965 767" stroke="#526785" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1879.5" y="737" width="60" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="1909.5" y="762.82" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">실패</text>
+<path d="M1835,530L1977,530" fill="none" stroke="#526785" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1964 518L1977 530L1964 542" stroke="#526785" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1876" y="512" width="60" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="1906" y="537.82" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">종료</text>
+<path d="M965,674L965,613" fill="none" stroke="#4a795e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M953 626L965 613L977 626" stroke="#4a795e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="905" y="625.5" width="120" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="965" y="651.32" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">결과 전달</text>
+<path d="M738,755L497,755" fill="none" stroke="#4a795e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M510 767L497 755L510 743" stroke="#4a795e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="557.5" y="737" width="120" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="617.5" y="762.82" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">실행 기록</text>
+<path d="M557,1197L715,1197" fill="none" stroke="#b54f10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M702 1185L715 1197L702 1209" stroke="#b54f10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="594.5" y="1179" width="83" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="636" y="1204.82" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">재판단</text>
+<path d="M1151,1197L1313,1197" fill="none" stroke="#b54f10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1300 1185L1313 1197L1300 1209" stroke="#b54f10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1190.5" y="1179" width="83" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="1232" y="1204.82" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">재판단</text>
+<path d="M1749,1197L1904,1197" fill="none" stroke="#b54f10" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1891 1185L1904 1197L1891 1209" stroke="#b54f10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="1785" y="1179" width="83" height="36" rx="5" fill="#fff" stroke="none" stroke-width="0"/>
+<text x="1826.5" y="1204.82" font-size="23" font-weight="620" fill="#1f2224" text-anchor="middle">재판단</text>
+<path d="M557,1627L715,1627" fill="none" stroke="#526785" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M702 1615L715 1627L702 1639" stroke="#526785" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1151,1627L1313,1627" fill="none" stroke="#526785" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1300 1615L1313 1627L1300 1639" stroke="#526785" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1749,1627L1904,1627" fill="none" stroke="#4a795e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1891 1615L1904 1627L1891 1639" stroke="#4a795e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
