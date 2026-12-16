@@ -42,6 +42,7 @@ func setup() error {
 		for _, path := range []string{
 			"migrations/000001_create_board.up.sql",
 			"migrations/000002_create_post_chunks.up.sql",
+			"migrations/000003_chunk_kind.up.sql",
 		} {
 			migration, err := os.ReadFile(path)
 			if err != nil {

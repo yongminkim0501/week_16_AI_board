@@ -8,7 +8,7 @@ import (
 	"github.com/yuin/goldmark/text"
 )
 
-func splitMarkdown(body string)[]string {
+func splitMarkdown(body string) []string {
 	if strings.TrimSpace(body) == "" {
 		return nil
 	}

@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/yongminkim0501/week_16_AI_board/backend/internal/embedding"
+	"github.com/yongminkim0501/week_16_AI_board/backend/internal/post"
 )
 
 type Repository struct {
@@ -19,61 +19,98 @@ func NewRepository(db *pgxpool.Pool) *Repository {
 	return &Repository{db: db}
 }
 
-func (r *Repository) IsCurrent(ctx context.Context, doc Document) (bool, error) {
+func (r *Repository) changes(ctx context.Context, doc Document) ([]Chunk, bool, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT chunk_index, content FROM post_chunks
-		WHERE post_id = $1 ORDER BY chunk_index`, doc.PostID)
+		SELECT chunk_index, kind, content FROM post_chunks WHERE post_id = $1`, doc.PostID)
 	if err != nil {
-		return false, err
+		return nil, false, err
 	}
 	defer rows.Close()
 
-	n := 0
+	matched := make([]bool, len(doc.Chunks))
+	var removed bool
 	for rows.Next() {
 		var index int
-		var content string
-		if err := rows.Scan(&index, &content); err != nil {
-			return false, err
+		var kind, text string
+		if err := rows.Scan(&index, &kind, &text); err != nil {
+			return nil, false, err
 		}
-		if n >= len(doc.Chunks) || index != n || content != doc.Chunks[n].Text {
-			return false, nil
+		if index >= len(doc.Chunks) {
+			removed = true
+			continue
 		}
-		n++
+		c := doc.Chunks[index]
+		matched[index] = kind == c.Kind && text == c.Text
 	}
-	return n > 0 && n == len(doc.Chunks), rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, false, err
+	}
+
+	var pending []Chunk
+	for i, c := range doc.Chunks {
+		if !matched[i] {
+			pending = append(pending, c)
+		}
+	}
+	return pending, len(pending) == 0 && !removed, nil
 }
 
-func (r *Repository) Save(ctx context.Context, doc Document) error {
-	if len(doc.Chunks) == 0 {
-		return errors.New("document has no chunks")
-	}
-
-	var body strings.Builder
+func (r *Repository) save(ctx context.Context, p post.Post, pending []Chunk, count int) error {
 	var batch pgx.Batch
-	for i, chunk := range doc.Chunks {
-		if chunk.PostID != doc.PostID || chunk.Index != i || len(chunk.Embedding) != embedding.Dimensions {
-			return fmt.Errorf("invalid chunk %d", i)
-		}
-		body.WriteString(chunk.Text)
+	for _, c := range pending {
 		batch.Queue(`
-			INSERT INTO post_chunks (post_id, chunk_index, content, embedding)
-			VALUES ($1, $2, $3, $4::real[]::vector)
+			INSERT INTO post_chunks (post_id, chunk_index, kind, content, embedding)
+			VALUES ($1, $2, $3, $4, $5::real[]::vector)
 			ON CONFLICT (post_id, chunk_index) DO UPDATE
-			SET content = EXCLUDED.content, embedding = EXCLUDED.embedding`,
-			doc.PostID, i, chunk.Text, chunk.Embedding)
+			SET kind = EXCLUDED.kind, content = EXCLUDED.content, embedding = EXCLUDED.embedding`,
+			p.ID, c.Index, c.Kind, c.Text, c.Embedding)
 	}
-	batch.Queue(`DELETE FROM post_chunks WHERE post_id = $1 AND chunk_index >= $2`,
-		doc.PostID, len(doc.Chunks))
+	batch.Queue(`DELETE FROM post_chunks WHERE post_id = $1 AND chunk_index >= $2`, p.ID, count)
 
 	return pgx.BeginFunc(ctx, r.db, func(tx pgx.Tx) error {
-		var currentBody string
-		err := tx.QueryRow(ctx, `SELECT body FROM posts WHERE id = $1 FOR UPDATE`, doc.PostID).Scan(&currentBody)
+		var title, body string
+		var tags []string
+		err := tx.QueryRow(ctx, `
+			SELECT title, body, tags FROM posts WHERE id = $1 FOR UPDATE`, p.ID).
+			Scan(&title, &body, &tags)
 		if err != nil {
 			return fmt.Errorf("lock post: %w", err)
 		}
-		if currentBody != body.String() {
-			return errors.New("post body changed during embedding")
+		if title != p.Title || body != p.Body || !slices.Equal(tags, p.Tags) {
+			return errors.New("post changed during embedding")
+		}
+
+		var comments []string
+		err = tx.QueryRow(ctx, `
+			SELECT ARRAY(SELECT body FROM comments WHERE post_id = $1 ORDER BY created_at, id)`, p.ID).
+			Scan(&comments)
+		if err != nil {
+			return err
+		}
+		if !slices.EqualFunc(comments, p.Comments, func(body string, c post.Comment) bool { return body == c.Body }) {
+			return errors.New("comments changed during embedding")
 		}
 		return tx.SendBatch(ctx, &batch).Close()
 	})
+}
+
+func (r *Repository) search(ctx context.Context, vector []float32, limit int, minScore float64) ([]Hit, error) {
+	rows, err := r.db.Query(ctx, `
+		WITH nearest AS (
+			SELECT c.post_id, c.chunk_index, p.title,
+				CASE WHEN c.kind = 'metadata' THEN c.content || E'\n' || left(p.body, 1200)
+					ELSE c.content END AS content,
+				1 - (c.embedding <=> $1::real[]::vector) AS score
+			FROM post_chunks c JOIN posts p ON p.id = c.post_id
+			ORDER BY c.embedding <=> $1::real[]::vector, c.post_id, c.chunk_index
+			LIMIT $2
+		)
+		SELECT post_id, title, content, score
+		FROM nearest
+		WHERE score >= $3
+		ORDER BY score DESC, post_id, chunk_index`, vector, limit, minScore)
+	if err != nil {
+		return nil, fmt.Errorf("search post chunks: %w", err)
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[Hit])
 }

@@ -40,6 +40,14 @@ func NewClient(apikey string) (*Client, error) {
 	}, nil
 }
 
+func (c *Client) EmbedOne(ctx context.Context, input string) ([]float32, error) {
+	vectors, err := c.Embed(ctx, []string{input})
+	if err != nil {
+		return nil, err
+	}
+	return vectors[0], nil
+}
+
 func (c *Client) Embed(ctx context.Context, inputs []string) ([][]float32, error) {
 	if len(inputs) == 0 || len(inputs) > 2048 {
 		return nil, errors.New("expected 1 to 2048 embedding inputs")

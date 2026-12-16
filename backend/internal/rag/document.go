@@ -8,27 +8,25 @@ import (
 
 type Document struct {
 	PostID string
-	Title string
-	Text string
+	Title  string
+	Text   string
 	Chunks []Chunk
 }
 
 func FromPost(p post.Post) Document {
-	lines := []string {
-		"[제목]" + p.Title,
-		"[태그]" + strings.Join(p.Tags, ", "),
-		"[본문]" + p.Body,
-	}
-
-
+	header := "[제목] " + p.Title + "\n[태그] " + strings.Join(p.Tags, ", ")
+	lines := []string{header, "[본문] " + p.Body}
+	chunks := ChunkBody(p.ID, p.Body)
+	chunks = appendChunks(chunks, p.ID, "metadata", header)
 	for _, comment := range p.Comments {
-		lines = append(lines, "[댓글] " + comment.Body)
+		line := "[댓글] " + comment.Body
+		lines = append(lines, line)
+		chunks = appendChunks(chunks, p.ID, "comment", line)
 	}
-
 	return Document{
 		PostID: p.ID,
-		Title: p.Title,
-		Text: strings.Join(lines, "\n"),
-		Chunks: ChunkBody(p.ID, p.Body),
+		Title:  p.Title,
+		Text:   strings.Join(lines, "\n"),
+		Chunks: chunks,
 	}
 }
