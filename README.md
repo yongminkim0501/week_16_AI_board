@@ -109,7 +109,7 @@
 
 > 질문과 가까운 글 조각만 골라 답하고, **그 글을 출처로 함께 보여 줍니다.** 출처로 쓸 만큼 가까운 글이 없으면 답하지 않습니다.
 
-![RAG 흐름](docs/img/rag_flow.svg)
+그림: `docs/img/rag_flow.svg`
 
 - 한 조각은 최대 200자이고, 두 번째 조각부터 앞 조각의 끝 50자를 겹칩니다.
 - 질문과 가장 비슷한 chunk 3개를 고릅니다.
@@ -158,7 +158,7 @@ MCP 서버(`mcp_server.py`)는 stdio 방식으로 도구 3개를 엽니다. 실�
 
 > **읽은 글만 출처로 인정합니다.** 요청 종류를 고르고 → 도구를 순서대로 실행하고 → 읽은 글만 근거로 답합니다. 횟수 제한과 "근거 부족" 처리가 안전장치입니다.
 
-![Agent 흐름](docs/img/agent_flow.svg)
+그림: `docs/img/agent_flow.svg`
 
 코드는 `agent.py`에 있습니다. 도구는 MCP와 같은 `search_posts`, `get_post`, `suggest_tags` 3개만 씁니다.
 
