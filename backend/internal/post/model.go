@@ -27,6 +27,7 @@ type ListOptions struct {
 	Offset int
 	Query  string
 	Tag    string
+	Since  time.Time
 }
 
 type CreatePostInput struct {

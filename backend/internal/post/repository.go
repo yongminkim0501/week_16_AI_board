@@ -35,6 +35,7 @@ func (r *Repository) List(ctx context.Context, opts ListOptions) ([]Post, int, e
 			SELECT * FROM posts
 			WHERE ($1::text = '' OR strpos(lower(concat_ws(' ', title, body, author, array_to_string(tags, ' '))), lower($1)) > 0)
 			  AND ($2::text = '' OR $2 = ANY(tags))
+			  AND created_at >= $5
 		), page AS (
 			SELECT ` + postColumns + `
 			FROM matched p
@@ -47,7 +48,7 @@ func (r *Repository) List(ctx context.Context, opts ListOptions) ([]Post, int, e
 
 	var posts []Post
 	var total int
-	err := r.db.QueryRow(ctx, query, opts.Query, opts.Tag, opts.Limit, opts.Offset).Scan(&total, &posts)
+	err := r.db.QueryRow(ctx, query, opts.Query, opts.Tag, opts.Limit, opts.Offset, opts.Since).Scan(&total, &posts)
 	if err != nil {
 		return nil, 0, fmt.Errorf("list posts: %w", err)
 	}
