@@ -29,7 +29,7 @@ const questions = [
       question: "두 스레드가 전역 카운터를 각각 10만 번 증가시켰는데 join 후에도 20만보다 작아요. 왜 그런가요?",
     },
     source: "process-thread-memory",
-    tools: ["get_post", "suggest_tags"],
+    tools: ["rag_search", "get_post", "suggest_tags"],
   },
   {
     name: "자연어로 글쓰기 보조 요청",
@@ -70,7 +70,11 @@ function check(test, result) {
   assert.equal(result.intent, test.input.intent ?? "writing");
   assert.match(result.run_id, /\S/);
   assert.ok(Array.isArray(result.tools));
+  assert.ok(result.tools.length >= 1 && result.tools.length <= 5);
   assert.equal(result.failures?.length ?? 0, 0);
+  for (const tool of result.tools) {
+    if (tool !== "get_post") assert.equal(result.tools.filter((name) => name === tool).length, 1);
+  }
   for (const tool of test.tools) assert.ok(result.tools.includes(tool), tool + " 호출 누락");
   if (result.intent === "duplicate") {
     assert.match(result.duplicate, /\S/);
