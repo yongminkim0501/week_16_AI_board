@@ -54,10 +54,10 @@ func (c *Client) SuggestTags(ctx context.Context, title, body string) ([]string,
 	return result.Tags, err
 }
 
-func (c *Client) SummarizeThread(ctx context.Context, id string) (string, error) {
-	var result summaryResult
+func (c *Client) SummarizeThread(ctx context.Context, id string) (Summary, error) {
+	var result Summary
 	err := c.call(ctx, "summarize_thread", postInput{PostID: id}, &result)
-	return result.Summary, err
+	return result, err
 }
 
 func (c *Client) call(ctx context.Context, name string, input, output any) (err error) {

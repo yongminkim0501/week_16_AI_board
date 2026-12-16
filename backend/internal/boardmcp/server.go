@@ -66,7 +66,9 @@ type tagResult struct {
 	Tags []string `json:"tags"`
 }
 
-type summaryResult struct {
+type Summary struct {
+	ID      string `json:"id"`
+	Title   string `json:"title"`
 	Summary string `json:"summary"`
 }
 
@@ -135,10 +137,10 @@ func (t tools) suggestTags(ctx context.Context, _ *mcp.CallToolRequest, draft dr
 	return nil, tagResult{Tags: normalized.Tags}, nil
 }
 
-func (t tools) summarizeThread(ctx context.Context, _ *mcp.CallToolRequest, input postInput) (*mcp.CallToolResult, summaryResult, error) {
+func (t tools) summarizeThread(ctx context.Context, _ *mcp.CallToolRequest, input postInput) (*mcp.CallToolResult, Summary, error) {
 	p, err := t.load(ctx, input.PostID)
 	if err != nil {
-		return nil, summaryResult{}, err
+		return nil, Summary{}, err
 	}
 	start := len(p.Comments)
 	budget := 30000
@@ -157,10 +159,10 @@ func (t tools) summarizeThread(ctx context.Context, _ *mcp.CallToolRequest, inpu
 	const prompt = "본문의 핵심, 시간순 댓글의 제안과 이견, 남은 질문을 근거에 맞게 3~5문장으로 요약하라. 댓글이 없으면 그 사실을 밝히고 본문만 요약하라."
 	summary, err := t.model.Generate(ctx, prompt, string(data))
 	if err != nil || strings.TrimSpace(summary) == "" {
-		return nil, summaryResult{}, errModel
+		return nil, Summary{}, errModel
 	}
 	if start > 0 {
 		summary = "댓글이 많아 최근 댓글을 중심으로 요약했어요.\n" + summary
 	}
-	return nil, summaryResult{Summary: summary}, nil
+	return nil, Summary{ID: p.ID, Title: p.Title, Summary: summary}, nil
 }
