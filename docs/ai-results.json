@@ -1,0 +1,253 @@
+{
+  "validation": [
+    {
+      "name": "빈 질문",
+      "path": "/api/rag/ask",
+      "input": {
+        "question": " "
+      },
+      "status": 400,
+      "result": {
+        "error": "질문을 1~6,000바이트로 입력해 주세요."
+      },
+      "passed": true
+    },
+    {
+      "name": "잘못된 요청 유형",
+      "path": "/api/agent/run",
+      "input": {
+        "question": "확인",
+        "intent": "invalid"
+      },
+      "status": 400,
+      "result": {
+        "error": "지원하지 않는 요청 유형이에요."
+      },
+      "passed": true
+    }
+  ],
+  "results": [
+    {
+      "name": "게시판 근거로 답변",
+      "path": "/api/rag/ask",
+      "input": {
+        "question": "TCP 흐름 제어와 혼잡 제어는 각각 무엇을 보호하나요?"
+      },
+      "status": 200,
+      "result": {
+        "answer": "흐름 제어는 수신자가 감당할 수 있는 양을 보호하고, 혼잡 제어는 네트워크 상황에 맞는 양을 보호합니다.",
+        "sources": [
+          {
+            "id": "tcp-flow-congestion",
+            "title": "TCP 흐름 제어와 혼잡 제어는 각각 무엇을 보호하나요?"
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "관련 글이 없는 질문",
+      "path": "/api/rag/ask",
+      "input": {
+        "question": "화성의 두 위성 이름과 각각의 공전 주기를 알려줘."
+      },
+      "status": 200,
+      "result": {
+        "answer": "관련 게시글에서 답변할 근거를 찾지 못했어요. 질문에 주제나 상황을 조금 더 적어 주세요.",
+        "sources": []
+      },
+      "passed": true
+    },
+    {
+      "name": "글쓰기 화면에서 중복 점검",
+      "path": "/api/agent/run",
+      "input": {
+        "intent": "duplicate",
+        "title": "스레드끼리 공유하는 메모리와 따로 가지는 영역이 궁금합니다",
+        "question": "두 스레드가 전역 카운터를 각각 10만 번 증가시켰는데 join 후에도 20만보다 작아요. 왜 그런가요?"
+      },
+      "status": 200,
+      "result": {
+        "answer": "전역 카운터를 두 스레드가 동시에 증가시키면 `++count`가 원자적이지 않아 갱신이 서로 덮일 수 있습니다. `join`은 종료를 기다릴 뿐 경쟁 상태를 막지는 못하므로, 원자 연산이나 락으로 보호해야 합니다.",
+        "sources": [
+          {
+            "id": "process-thread-memory",
+            "title": "스레드끼리 공유하는 메모리와 따로 가지는 영역이 궁금합니다"
+          }
+        ],
+        "intent": "duplicate",
+        "tools": [
+          "rag_search",
+          "get_post",
+          "suggest_tags"
+        ],
+        "duplicate": "중복 가능성이 높습니다. 주제와 핵심 질문이 기존 글의 스레드 공유 메모리, 스택/전역 변수, 데이터 경쟁 설명과 매우 가깝습니다.",
+        "suggestion": "새 글을 쓰기보다 기존 글의 핵심 개념을 먼저 확인하는 편이 좋습니다. 같은 현상을 재현한 코드가 있다면 그 코드와 함께 댓글로 이어 묻는 것이 더 적절합니다.",
+        "title": "스레드가 전역 카운터를 동시에 증가시킬 때 값이 덜 나오는 이유",
+        "tags": [
+          "멀티스레딩",
+          "공유메모리",
+          "경쟁상태",
+          "동시성"
+        ]
+      },
+      "passed": true,
+      "log": {
+        "steps": [
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 1901
+          },
+          {
+            "ok": true,
+            "name": "rag_search",
+            "elapsed_ms": 276
+          },
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 979
+          },
+          {
+            "ok": true,
+            "name": "get_post",
+            "elapsed_ms": 6
+          },
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 1164
+          },
+          {
+            "ok": true,
+            "name": "suggest_tags",
+            "elapsed_ms": 1092
+          },
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 4290
+          },
+          {
+            "ok": false,
+            "name": "incomplete_finish",
+            "elapsed_ms": 0
+          },
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 2981
+          },
+          {
+            "ok": true,
+            "name": "finish",
+            "elapsed_ms": 0
+          }
+        ],
+        "duration_ms": 12692,
+        "failures": []
+      }
+    },
+    {
+      "name": "자연어로 글쓰기 보조 요청",
+      "path": "/api/agent/run",
+      "input": {
+        "question": "git bisect로 검색 오류를 처음 만든 커밋을 찾은 경험을 글로 쓰려고 해. 제목과 태그를 추천해 줘."
+      },
+      "status": 200,
+      "result": {
+        "answer": "git bisect를 써서 검색 오류의 원인을 처음 만든 커밋까지 좁혀간 과정을 중심으로, 어떤 증상에서 시작해 몇 번의 이진 탐색으로 범위를 줄였는지 한두 단계만 구체적으로 적어보세요.",
+        "sources": [],
+        "intent": "writing",
+        "tools": [
+          "suggest_tags"
+        ],
+        "title": "검색 오류의 원인 커밋을 git bisect로 찾아낸 과정",
+        "tags": [
+          "git bisect",
+          "버그 추적",
+          "커밋 분석",
+          "개발 경험"
+        ]
+      },
+      "passed": true,
+      "log": {
+        "steps": [
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 1363
+          },
+          {
+            "ok": true,
+            "name": "suggest_tags",
+            "elapsed_ms": 1185
+          },
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 1953
+          },
+          {
+            "ok": true,
+            "name": "finish",
+            "elapsed_ms": 0
+          }
+        ],
+        "duration_ms": 4502,
+        "failures": []
+      }
+    },
+    {
+      "name": "원문과 댓글 요약",
+      "path": "/api/agent/run",
+      "input": {
+        "intent": "summary",
+        "post_id": "rag-chunk-size",
+        "question": "이 글의 핵심 내용과 댓글에서 나온 제안을 함께 요약해 줘."
+      },
+      "status": 200,
+      "result": {
+        "answer": "본문은 긴 게시글을 고정 길이로 자를 때 설명과 코드가 갈라져 검색 품질이 떨어지는 문제를 다루며, BFS 예시에서 “큐에 넣기 직전 방문 표시” 같은 핵심 설명과 수정 코드가 서로 다른 청크로 분리되는 사례를 제시합니다. 댓글들은 정답 하나를 정하기보다 문서 종류와 질문별 필요 정보에 따라 청크 크기와 overlap을 비교해 보자고 제안하고, 임베딩 입력 제한도 함께 확인하라고 덧붙입니다. 글쓴이는 문단·코드 경계를 고려한 분할, 시작·끝 위치 저장, overlap 재조정, 그리고 코드와 설명을 함께 보존하는 검색 방식을 실험하려고 합니다. 남은 질문은 실제 게시판 검색에서 `chunk size`와 `overlap`을 어떤 기준으로 정해야 하는지, 특히 여러 버전의 코드가 있는 글에서 실패 예와 수정 예를 안정적으로 구별하는 방법입니다.",
+        "sources": [
+          {
+            "id": "rag-chunk-size",
+            "title": "RAG에서 chunk size는 어떻게 정하나요?"
+          }
+        ],
+        "intent": "summary",
+        "tools": [
+          "summarize_thread"
+        ]
+      },
+      "passed": true,
+      "log": {
+        "steps": [
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 1029
+          },
+          {
+            "ok": true,
+            "name": "summarize_thread",
+            "elapsed_ms": 1577
+          },
+          {
+            "ok": true,
+            "name": "decide",
+            "elapsed_ms": 1089
+          },
+          {
+            "ok": true,
+            "name": "finish",
+            "elapsed_ms": 0
+          }
+        ],
+        "duration_ms": 3696,
+        "failures": []
+      }
+    }
+  ]
+}
